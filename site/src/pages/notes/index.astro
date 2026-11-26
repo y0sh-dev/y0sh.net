@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const entries = (await getCollection('notes', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout title="Notes">
+  <h1>Notes</h1>
+  <p>個人の思考とエッセイ。技術観、日々の考察。</p>
+  {entries.length === 0 ? <p>まだ公開された記事はありません。</p> : (
+    <ul>
+      {entries.map((entry) => (
+        <li>
+          <time>{fmt(entry.data.date)}</time>{' '}
+          <a href={`/notes/${entry.id}/`}>{entry.data.title}</a>
+          {entry.data.description && <span> — {entry.data.description}</span>}
+        </li>
+      ))}
+    </ul>
+  )}
+</BaseLayout>

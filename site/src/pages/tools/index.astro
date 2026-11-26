@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const entries = (await getCollection('tools', ({ data }) => !data.draft))
+  .sort((a, b) => a.data.title.localeCompare(b.data.title));
+---
+
+<BaseLayout title="Tools">
+  <h1>Tools</h1>
+  <p>自作ツールのショーケースとドキュメント。設計思想と仕様、非目標、状態まで。</p>
+  {entries.length === 0 ? <p>まだ公開されたツールはありません。</p> : (
+    <ul>
+      {entries.map((entry) => (
+        <li>
+          <a href={`/tools/${entry.id}/`}>{entry.data.title}</a>
+          <span> [{entry.data.status}]</span>
+          {entry.data.description && <span> — {entry.data.description}</span>}
+        </li>
+      ))}
+    </ul>
+  )}
+</BaseLayout>
