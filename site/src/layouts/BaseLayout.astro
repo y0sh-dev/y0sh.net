@@ -3,14 +3,15 @@ interface Props {
   title: string;
   description?: string;
 }
-const { title, description = '' } = Astro.props;
+
+const { title, description = 'y0sh.net — personal base station.' } = Astro.props;
 const nav = [
-  { href: '/tools/', label: 'Tools' },
-  { href: '/logs/', label: 'Logs' },
-  { href: '/setup/', label: 'Setup' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/worklogs/', label: 'WorkLogs' },
   { href: '/notes/', label: 'Notes' },
 ];
 const path = Astro.url.pathname;
+const pageTitle = title === 'Index' ? 'y0sh.net' : `${title} — y0sh.net`;
 ---
 
 <!doctype html>
@@ -19,83 +20,315 @@ const path = Astro.url.pathname;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <title>{title} — 基地</title>
+    <title>{pageTitle}</title>
   </head>
   <body>
-    <header>
-      <nav>
-        <a class="index" href="/">Index</a>
-        <span class="links">
+    <header class="site-header">
+      <nav class="nav-inner">
+        <a class="brand" href="/">y0sh.net</a>
+        <div class="nav-links">
           {nav.map((item) => (
-            <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>
+            <a
+              href={item.href}
+              aria-current={path.startsWith(item.href) ? 'page' : undefined}
+            >
               {item.label}
             </a>
           ))}
-        </span>
+          <a class="nav-extra" href="/setup/" aria-current={path.startsWith('/setup/') ? 'page' : undefined}>
+            Setup
+          </a>
+        </div>
       </nav>
     </header>
-    <main>
+
+    <main class="container">
       <slot />
     </main>
-    <footer>
-      <p>基地（ベースステーション）— 自分の思考・検証データ・自作ツールの集約場所。</p>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span class="footer-brand">y0sh.net</span>
+        <span class="footer-meta">Personal base station — Projects, WorkLogs, Notes.</span>
+      </div>
     </footer>
   </body>
 </html>
 
-<style>
+<style is:global>
   :root {
-    --bg: #111111;
-    --fg: #f0f0f0;
-    --muted: #9a9a9a;
-    --surface: #191919;
-    --border: #363636;
-    --accent: #5dade2;
+    --bg: #0f1013;
+    --surface: #16181d;
+    --surface-hover: #1d2027;
+    --fg: #eceef2;
+    --muted: #8b919d;
+    --dim: #5d636e;
+    --accent: #6cb4ee;
+    --status-active: #6fcf97;
+    --status-paused: #f2c94c;
+    --status-archived: #7b828e;
+    --radius: 12px;
+    --max-w: clamp(320px, 68vw, 1360px);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    --font-mono: ui-monospace, "JetBrains Mono", "Source Code Pro", Menlo, Consolas, monospace;
   }
-  * { box-sizing: border-box; }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
   body {
     margin: 0;
-    background:
-      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-      var(--bg);
-    background-size: 20px 20px;
-    color: var(--fg);
-    font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 0.18s ease, opacity 0.18s ease;
+  }
+
+  a:hover {
+    opacity: 0.88;
+  }
+
+  code, pre, time, .mono {
+    font-family: var(--font-mono);
+  }
+
+  pre {
+    background: var(--surface);
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius);
+    overflow-x: auto;
+    font-size: 0.9rem;
     line-height: 1.6;
   }
-  header {
+
+  code {
+    font-size: 0.88em;
+  }
+
+  /* Header */
+  .site-header {
     position: sticky;
     top: 0;
-    background: var(--bg);
-    border-bottom: 1px solid var(--border);
+    z-index: 20;
+    background: rgba(15, 16, 19, 0.84);
+    backdrop-filter: blur(10px);
   }
-  nav {
-    max-width: 80ch;
+
+  .nav-inner {
+    max-width: var(--max-w);
     margin: 0 auto;
-    padding: 0.6rem 1rem;
+    padding: 1.25rem 1.5rem;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    font-weight: 800;
+    gap: 1.5rem;
   }
-  nav a { color: var(--fg); text-decoration: none; }
-  nav a:hover { color: var(--accent); }
-  nav .links { display: flex; gap: 1.2rem; }
-  nav a[aria-current="page"] { border-bottom: 2px solid rgba(255, 255, 255, 0.25); }
-  main {
-    max-width: 80ch;
-    margin: 0 auto;
-    padding: 1rem;
-    min-height: 70vh;
+
+  .brand {
+    color: var(--fg);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
   }
-  footer {
-    max-width: 80ch;
-    margin: 0 auto;
-    padding: 1rem;
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.92rem;
+  }
+
+  .nav-links a {
     color: var(--muted);
-    font-size: 0.85rem;
-    border-top: 1px solid var(--border);
+    font-weight: 500;
   }
-  code, pre { font-family: "Source Code Pro", "Lucida Console", monospace; }
-  a { color: var(--accent); }
+
+  .nav-links a:hover,
+  .nav-links a[aria-current="page"] {
+    color: var(--fg);
+  }
+
+  .nav-links .nav-extra {
+    color: var(--dim);
+    font-size: 0.85rem;
+  }
+
+  /* Main */
+  .container {
+    width: 100%;
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 5rem;
+    flex: 1;
+  }
+
+  /* Modern borderless box */
+  .box {
+    display: block;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.35rem 1.5rem;
+    color: inherit;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  a.box:hover {
+    background: var(--surface-hover);
+    transform: translateY(-2px);
+    opacity: 1;
+  }
+
+  /* Section spacing without borders */
+  .section {
+    margin-top: 5.5rem;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .section-more {
+    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    color: var(--dim);
+  }
+
+  .section-more:hover {
+    color: var(--accent);
+  }
+
+  /* Status & metadata */
+  .meta-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+
+  .status-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .status-dot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--status-archived);
+  }
+
+  .status-active::before {
+    background: var(--status-active);
+  }
+
+  .status-paused::before {
+    background: var(--status-paused);
+  }
+
+  /* Footer */
+  .site-footer {
+    margin-top: auto;
+    padding: 3rem 1.5rem;
+  }
+
+  .footer-inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+    color: var(--dim);
+  }
+
+  .footer-brand {
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Article prose */
+  .prose {
+    max-width: 74ch;
+  }
+
+  .prose h1 {
+    font-size: 1.85rem;
+    line-height: 1.3;
+    margin: 0 0 0.75rem;
+    letter-spacing: -0.02em;
+  }
+
+  .prose h2 {
+    font-size: 1.25rem;
+    margin: 2.5rem 0 0.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  .prose p,
+  .prose ul,
+  .prose ol {
+    color: #d6dae2;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-top: 3rem;
+    font-size: 0.9rem;
+    font-family: var(--font-mono);
+    color: var(--muted);
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    :root {
+      --max-w: 100%;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .nav-inner {
+      padding: 1rem 1.25rem;
+    }
+    .container {
+      padding: 1.5rem 1.25rem 4rem;
+    }
+    .section {
+      margin-top: 4rem;
+    }
+  }
 </style>

@@ -7,18 +7,35 @@ const entries = (await getCollection('setup', ({ data }) => !data.draft))
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
-<BaseLayout title="Setup">
-  <h1>Setup</h1>
-  <p>使用環境の記録。Arch + Neovim、ハードウェア／オーディオチェーン、キーボード構成。</p>
-  {entries.length === 0 ? <p>まだ公開された記事はありません。</p> : (
-    <ul>
+<BaseLayout title="Setup" description="Arch Linux、Neovim、Dotfiles、ハードウェアと美学の記録。">
+  <header class="page-head">
+    <h1>Setup &amp; Environments</h1>
+    <p>Dotfiles の展示、Arch Linux を選ぶ理由、ハードウェアやオーディオ環境の記録。</p>
+  </header>
+
+  {entries.length === 0 ? (
+    <p class="empty-msg">まだ公開された環境記録はありません。</p>
+  ) : (
+    <div class="list-stack">
       {entries.map((entry) => (
-        <li>
-          <time>{fmt(entry.data.date)}</time>{' '}
-          <a href={`/setup/${entry.id}/`}>{entry.data.title}</a>
-          {entry.data.description && <span> — {entry.data.description}</span>}
-        </li>
+        <a href={`/setup/${entry.id}/`} class="box">
+          <div class="meta-row">
+            <time>{fmt(entry.data.date)}</time>
+          </div>
+          <h2>{entry.data.title}</h2>
+          {entry.data.description && <p>{entry.data.description}</p>}
+        </a>
       ))}
-    </ul>
+    </div>
   )}
 </BaseLayout>
+
+<style>
+  .page-head { margin-bottom: 2.5rem; }
+  .page-head h1 { margin: 0 0 0.5rem; font-size: 1.85rem; letter-spacing: -0.02em; }
+  .page-head p { margin: 0; color: var(--muted); }
+  .list-stack { display: flex; flex-direction: column; gap: 0.9rem; }
+  .list-stack h2 { margin: 0.5rem 0 0.25rem; font-size: 1.15rem; color: var(--fg); }
+  .list-stack p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+  .empty-msg { color: var(--muted); }
+</style>

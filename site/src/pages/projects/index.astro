@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const entries = (await getCollection('projects', ({ data }) => !data.draft))
+  .sort((a, b) => Number(b.data.pinned) - Number(a.data.pinned) || b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title="Projects" description="自作ツールのショーケースと設計ドキュメント。">
+  <header class="page-head">
+    <h1>Projects</h1>
+    <p>自作ツールやスクリプトのショーケースと、設計思想・仕様のドキュメント。</p>
+  </header>
+
+  {entries.length === 0 ? (
+    <p class="empty-msg">まだ公開されたプロジェクトはありません。</p>
+  ) : (
+    <div class="list-stack">
+      {entries.map((entry) => (
+        <a href={`/projects/${entry.id}/`} class="box">
+          <div class="meta-row">
+            <span class:list={['status-dot', `status-${entry.data.status}`]}>{entry.data.status}</span>
+            {entry.data.language && <span>{entry.data.language}</span>}
+          </div>
+          <h2>{entry.data.title}</h2>
+          {entry.data.description && <p>{entry.data.description}</p>}
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>
+
+<style>
+  .page-head { margin-bottom: 2.5rem; }
+  .page-head h1 { margin: 0 0 0.5rem; font-size: 1.85rem; letter-spacing: -0.02em; }
+  .page-head p { margin: 0; color: var(--muted); }
+  .list-stack { display: flex; flex-direction: column; gap: 0.9rem; }
+  .list-stack h2 { margin: 0.5rem 0 0.25rem; font-size: 1.15rem; color: var(--fg); }
+  .list-stack p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+  .empty-msg { color: var(--muted); }
+</style>

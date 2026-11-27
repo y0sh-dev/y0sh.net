@@ -2,41 +2,345 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const logs = (await getCollection('logs', ({ data }) => !data.draft))
+const allProjects = (await getCollection('projects', ({ data }) => !data.draft))
+  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.valueOf() - a.data.date.valueOf());
+const pinnedProjects = allProjects.filter((p) => p.data.pinned || p.data.featured).slice(0, 3);
+const topProjects = pinnedProjects.length > 0 ? pinnedProjects : allProjects.slice(0, 3);
+
+const allWorklogs = (await getCollection('worklogs', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const featuredLog = allWorklogs.find((w) => w.data.featured);
+const recentLogs = allWorklogs.filter((w) => w.id !== featuredLog?.id);
+const topWorklogs = featuredLog ? [featuredLog, ...recentLogs].slice(0, 4) : allWorklogs.slice(0, 4);
+
+const topNotes = (await getCollection('notes', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 5);
-const tools = (await getCollection('tools', ({ data }) => !data.draft))
-  .sort((a, b) => a.data.title.localeCompare(b.data.title));
+  .slice(0, 3);
+
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
-<BaseLayout title="Index" description="自分の思考・検証データ・自作ツールの集約場所">
-  <h1>基地</h1>
-  <p>自分の思考・検証データ・自作ツールを集約する場所。誰かに見せるためのブログではなく、自分のための記録庫。</p>
+<BaseLayout title="Index" description="y0sh.net — personal base station for projects, worklogs, and notes.">
+  <!-- Hero: Intro / What this website? -->
+  <section class="hero">
+    <h1 class="hero-title">Hi there</h1>
+    <div class="hero-intro">
+      <p>
+        ここは、私が特に面白い、難しい、あるいはニッチだと感じて夢中になったものや、作ったプロジェクト、日々の思考を共有する場所です。私が手を動かして得たすべてを、この一箇所に集約しています。
+      </p>
+      <p>
+        中心にあるのは、例えば Linux やソフトウェア、ハードウェアといった「動いているものの構造を解き明かし、自分の手で再定義・再設計すること」です。決まりきった手順（ハウツー）を並べるよりも、実際に試行錯誤しながら検証・構築するリアルなプロセスや、難解なドキュメントを読み解いた記録を残すことに面白さを感じています。将来的には技術の枠を超えて、興味の向くままに扱う領域を広げていく予定です。ここにある何かが、あなたの役に立てば嬉しいです。
+      </p>
+    </div>
 
-  <h2>Latest Logs</h2>
-  {logs.length === 0 ? <p>まだ公開された検証ログはありません。</p> : (
-    <ul>
-      {logs.map((entry) => (
-        <li>
-          <time>{fmt(entry.data.date)}</time>{' '}
-          <a href={`/logs/${entry.id}/`}>{entry.data.title}</a>
-          {entry.data.description && <span> — {entry.data.description}</span>}
-        </li>
-      ))}
-    </ul>
-  )}
+    <div class="hero-jumps">
+      <a class="box jump-box" href="/setup/">
+        <span class="jump-kicker mono">Environment</span>
+        <strong class="jump-title">Setup Environment</strong>
+        <span class="jump-desc">Arch Linux / Neovim / Dotfiles と美学の記録</span>
+        <span class="jump-arrow mono">-&gt;</span>
+      </a>
+      <a class="box jump-box" href="/notes/">
+        <span class="jump-kicker mono">Profile</span>
+        <strong class="jump-title">About Me</strong>
+        <span class="jump-desc">興味領域や背景など、詳しい自己紹介は Notes へ</span>
+        <span class="jump-arrow mono">-&gt;</span>
+      </a>
+    </div>
+  </section>
 
-  <h2>Tools</h2>
-  {tools.length === 0 ? <p>まだ公開されたツールはありません。</p> : (
-    <ul>
-      {tools.map((entry) => (
-        <li>
-          <a href={`/tools/${entry.id}/`}>{entry.data.title}</a>
-          <span> [{entry.data.status}]</span>
-          {entry.data.description && <span> — {entry.data.description}</span>}
-        </li>
-      ))}
-    </ul>
-  )}
+  <!-- Breathing room below hero -->
+  <div class="hero-breathing" aria-hidden="true"></div>
+
+  <!-- Projects: Asymmetric Bento Grid (1 large left + 2 stacked right) -->
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Projects</h2>
+      <a class="section-more" href="/projects/">all -&gt;</a>
+    </div>
+
+    {topProjects.length === 0 ? (
+      <div class="bento-projects">
+        <div class="box bento-lead placeholder">
+          <span class="meta-row"><span>picked up #1</span></span>
+          <h3>Picked-up Project</h3>
+          <p>注目の自作ツール（featured / pinned）を配置するメイン枠。</p>
+        </div>
+        <div class="box placeholder">
+          <span class="meta-row"><span>pinned #2</span></span>
+          <h3>Pinned Project</h3>
+          <p>ピン留めプロジェクト #2</p>
+        </div>
+        <div class="box placeholder">
+          <span class="meta-row"><span>pinned #3</span></span>
+          <h3>Pinned Project</h3>
+          <p>ピン留めプロジェクト #3</p>
+        </div>
+      </div>
+    ) : (
+      <div class="bento-projects">
+        {topProjects.map((entry, idx) => (
+          <a
+            href={`/projects/${entry.id}/`}
+            class:list={['box', 'project-card', idx === 0 && 'bento-lead']}
+          >
+            <div class="meta-row">
+              <span class:list={['status-dot', `status-${entry.data.status}`]}>
+                {entry.data.status}
+              </span>
+              {entry.data.language && <span>{entry.data.language}</span>}
+            </div>
+            <h3>{entry.data.title}</h3>
+            {entry.data.description && <p>{entry.data.description}</p>}
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <!-- WorkLogs: 2x2 Grid -->
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">WorkLogs</h2>
+      <a class="section-more" href="/worklogs/">all -&gt;</a>
+    </div>
+
+    {topWorklogs.length === 0 ? (
+      <div class="grid-worklogs">
+        {['Latest WorkLog', 'Second Latest WorkLog', 'Third WorkLog', 'Fourth WorkLog'].map((label) => (
+          <div class="box placeholder">
+            <div class="meta-row"><time>2026-11-27</time><span>[JA]</span></div>
+            <h3>{label}</h3>
+            <p>検証記録・翻訳ドキュメント・ベンチマークの抜粋。</p>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div class="grid-worklogs">
+        {topWorklogs.map((entry) => (
+          <a href={`/worklogs/${entry.id}/`} class="box worklog-card">
+            <div class="meta-row">
+              <time>{fmt(entry.data.date)}</time>
+              <span>[{entry.data.lang.toUpperCase()}]</span>
+              {entry.data.featured && <span class="badge-featured">featured</span>}
+            </div>
+            <h3>{entry.data.title}</h3>
+            {entry.data.description && <p>{entry.data.description}</p>}
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <!-- Notes: Vertical Stack -->
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Notes</h2>
+      <a class="section-more" href="/notes/">all -&gt;</a>
+    </div>
+
+    {topNotes.length === 0 ? (
+      <div class="stack-notes">
+        {['Latest Note', 'Second Latest Note', 'Third Latest Note'].map((label) => (
+          <div class="box note-card placeholder">
+            <div class="note-row">
+              <span class="note-title">{label}</span>
+              <time class="mono">2026-11-27</time>
+            </div>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div class="stack-notes">
+        {topNotes.map((entry) => (
+          <a href={`/notes/${entry.id}/`} class="box note-card">
+            <div class="note-row">
+              <span class="note-title">{entry.data.title}</span>
+              <time class="mono">{fmt(entry.data.date)}</time>
+            </div>
+            {entry.data.description && <p class="note-desc">{entry.data.description}</p>}
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
 </BaseLayout>
+
+<style>
+  /* Hero */
+  .hero {
+    margin-top: clamp(7rem, 20vh, 14rem);
+  }
+
+  .hero-title {
+    margin: 0 0 1.25rem;
+    font-size: 1.65rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--fg);
+  }
+
+  .hero-intro {
+    max-width: min(92ch, 88%);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .hero-intro p {
+    margin: 0;
+    font-size: 1rem;
+    color: #d6dae2;
+    line-height: 1.8;
+  }
+
+  .hero-jumps {
+    margin-top: 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .jump-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1.4rem 1.6rem;
+  }
+
+  .jump-kicker {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+
+  .jump-title {
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .jump-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .jump-arrow {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--dim);
+  }
+
+  .jump-box:hover .jump-arrow {
+    color: var(--accent);
+  }
+
+  .hero-breathing {
+    height: 4.5rem;
+  }
+
+  /* Projects: Asymmetric Bento */
+  .bento-projects {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 1rem;
+  }
+
+  .bento-lead {
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 220px;
+  }
+
+  .project-card h3,
+  .worklog-card h3,
+  .placeholder h3 {
+    margin: 0.65rem 0 0.35rem;
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .project-card p,
+  .worklog-card p,
+  .placeholder p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  /* WorkLogs: 2x2 Grid */
+  .grid-worklogs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .badge-featured {
+    color: var(--accent);
+  }
+
+  /* Notes: Vertical Stack */
+  .stack-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .note-card {
+    padding: 1.1rem 1.4rem;
+  }
+
+  .note-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .note-title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--fg);
+  }
+
+  .note-row time {
+    font-size: 0.8rem;
+    color: var(--dim);
+    flex-shrink: 0;
+  }
+
+  .note-desc {
+    margin: 0.3rem 0 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .placeholder {
+    opacity: 0.55;
+  }
+
+  @media (max-width: 720px) {
+    .hero {
+      margin-top: 1rem;
+    }
+    .hero-breathing {
+      height: 2.5rem;
+    }
+    .hero-jumps,
+    .bento-projects,
+    .grid-worklogs {
+      grid-template-columns: 1fr;
+    }
+    .bento-lead {
+      grid-row: auto;
+      min-height: auto;
+    }
+  }
+</style>

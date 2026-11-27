@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const entries = (await getCollection('worklogs', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout title="WorkLogs" description="検証ログ、英語ドキュメント和訳、環境再現手順、ベンチマーク記録。">
+  <header class="page-head">
+    <h1>WorkLogs</h1>
+    <p>気になった検証、英語ドキュメントの和訳、環境再現手順やベンチマーク記録。</p>
+  </header>
+
+  {entries.length === 0 ? (
+    <p class="empty-msg">まだ公開された記事はありません。</p>
+  ) : (
+    <div class="list-stack">
+      {entries.map((entry) => (
+        <a href={`/worklogs/${entry.id}/`} class="box">
+          <div class="meta-row">
+            <time>{fmt(entry.data.date)}</time>
+            <span>[{entry.data.lang.toUpperCase()}]</span>
+          </div>
+          <h2>{entry.data.title}</h2>
+          {entry.data.description && <p>{entry.data.description}</p>}
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>
+
+<style>
+  .page-head { margin-bottom: 2.5rem; }
+  .page-head h1 { margin: 0 0 0.5rem; font-size: 1.85rem; letter-spacing: -0.02em; }
+  .page-head p { margin: 0; color: var(--muted); }
+  .list-stack { display: flex; flex-direction: column; gap: 0.9rem; }
+  .list-stack h2 { margin: 0.5rem 0 0.25rem; font-size: 1.15rem; color: var(--fg); }
+  .list-stack p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+  .empty-msg { color: var(--muted); }
+</style>
