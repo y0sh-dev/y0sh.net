@@ -78,7 +78,7 @@ const pageTitle = title === 'Index' ? 'y0sh.net' : `${title} — y0sh.net`;
 
     <footer class="site-footer">
       <div class="footer-inner mono">
-        <span class="footer-copy">&copy; 2026 y0sh</span>
+        <span class="footer-copy">&copy; 2026 yosana</span>
         <div class="footer-links">
           <span class="footer-item" title="Not linked yet">github</span>
           <span class="footer-item" title="Not linked yet">mail</span>
@@ -141,6 +141,16 @@ const pageTitle = title === 'Index' ? 'y0sh.net' : `${title} — y0sh.net`;
 
   * {
     box-sizing: border-box;
+  }
+
+  ::selection {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--muted);
+    outline-offset: 3px;
   }
 
   html {
