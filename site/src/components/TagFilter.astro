@@ -1,0 +1,71 @@
+---
+interface Props {
+  tags: string[];
+}
+
+const { tags } = Astro.props;
+const uniqueTags = Array.from(new Set(tags)).sort((a, b) => a.localeCompare(b));
+---
+
+{uniqueTags.length > 0 && (
+  <div class="tag-filter" role="group" aria-label="Filter by tag">
+    <button class="tag-btn is-active" type="button" data-tag="all">all</button>
+    {uniqueTags.map((tag) => (
+      <button class="tag-btn" type="button" data-tag={tag}>#{tag}</button>
+    ))}
+  </div>
+)}
+
+<script>
+  const filterBar = document.querySelector('.tag-filter');
+  if (filterBar) {
+    const buttons = filterBar.querySelectorAll<HTMLButtonElement>('.tag-btn');
+    const items = document.querySelectorAll<HTMLElement>('[data-tags]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.tag ?? 'all';
+        buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+
+        items.forEach((item) => {
+          const itemTags = (item.dataset.tags ?? '').split(',').filter(Boolean);
+          const visible = selected === 'all' || itemTags.includes(selected);
+          item.style.display = visible ? '' : 'none';
+        });
+      });
+    });
+  }
+</script>
+
+<style>
+  .tag-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .tag-btn {
+    background: var(--surface);
+    color: var(--muted);
+    border: none;
+    border-radius: var(--radius);
+    padding: 0.32rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .tag-btn:hover {
+    background: var(--surface-hover);
+    color: var(--fg);
+  }
+
+  .tag-btn.is-active {
+    background: var(--surface-hover);
+    color: var(--fg);
+    font-weight: 600;
+  }
+</style>

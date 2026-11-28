@@ -1,0 +1,136 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  tags?: string[];
+  headings?: MarkdownHeading[];
+  backHref: string;
+  backLabel: string;
+}
+
+const {
+  title,
+  description = '',
+  tags = [],
+  headings = [],
+  backHref,
+  backLabel,
+} = Astro.props;
+
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="prose">
+    <header class="article-header">
+      <div class="meta-row">
+        <slot name="meta" />
+      </div>
+      <h1>{title}</h1>
+      {description && <p class="article-lead">{description}</p>}
+      <slot name="submeta" />
+    </header>
+
+    {toc.length >= 3 && (
+      <nav class="toc box" aria-label="Table of contents">
+        <span class="toc-title mono">Contents</span>
+        <ul>
+          {toc.map((h) => (
+            <li class:list={[h.depth === 3 && 'toc-sub']}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <div class="article-body">
+      <slot />
+    </div>
+
+    {tags.length > 0 && (
+      <div class="article-tags">
+        {tags.map((tag) => (
+          <span class="tag-chip mono">#{tag}</span>
+        ))}
+      </div>
+    )}
+
+    <a class="back-link" href={backHref}>&lt;- {backLabel}</a>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-header {
+    margin-bottom: 2.75rem;
+  }
+
+  .article-header .meta-row {
+    margin-bottom: 0.85rem;
+  }
+
+  .article-lead {
+    margin: 0.6rem 0 0;
+    color: var(--muted);
+    font-size: 0.98rem;
+    line-height: 1.65;
+  }
+
+  .toc {
+    margin-bottom: 2.75rem;
+    padding: 1.2rem 1.4rem;
+  }
+
+  .toc-title {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--dim);
+    margin-bottom: 0.6rem;
+  }
+
+  .toc ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .toc li {
+    font-size: 0.88rem;
+  }
+
+  .toc li.toc-sub {
+    margin-left: 1rem;
+    font-size: 0.84rem;
+  }
+
+  .toc a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    color: var(--fg);
+  }
+
+  .article-tags {
+    margin-top: 3.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag-chip {
+    background: var(--surface);
+    color: var(--muted);
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius);
+    font-size: 0.78rem;
+  }
+</style>
