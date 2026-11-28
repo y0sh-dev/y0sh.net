@@ -11,14 +11,22 @@ const allTags = entries.flatMap((e) => e.data.tags);
 
 <BaseLayout title="Notes" description="個人の思考とエッセイ。">
   <header class="page-head">
+    <div class="kicker-wrap">
+      <span class="page-kicker mono">03 / notes</span>
+      <span class="taper-line" aria-hidden="true"></span>
+    </div>
     <h1>Notes</h1>
-    <p>考えの言語化と、技術観・日々の考察。</p>
+    <p class="lang-ja">考えの言語化と、技術観・日々の考察。</p>
+    <p class="lang-en">Essays, thoughts, and perspectives.</p>
   </header>
 
   <TagFilter tags={allTags} />
 
   {entries.length === 0 ? (
-    <p class="empty-msg">まだ公開された記事はありません。</p>
+    <p class="empty-msg">
+      <span class="lang-ja">まだ公開された記事はありません。</span>
+      <span class="lang-en">No published notes yet.</span>
+    </p>
   ) : (
     <div class="list-stack">
       {entries.map((entry) => (

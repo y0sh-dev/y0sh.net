@@ -6,7 +6,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <section class="not-found">
     <span class="mono code-404">404</span>
     <h1>Page not found</h1>
-    <p>お探しのページは存在しないか、移動した可能性があります。</p>
+    <p class="lang-ja">お探しのページは存在しないか、移動した可能性があります。</p>
+    <p class="lang-en">The page you are looking for does not exist or may have been moved.</p>
     <a class="box home-link mono" href="/">&lt;- Index</a>
   </section>
 </BaseLayout>
@@ -18,8 +19,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   .code-404 {
-    font-size: 0.85rem;
-    color: var(--dim);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--muted);
   }
 
   .not-found h1 {
