@@ -1,32 +1,46 @@
-# base-station — 基地サイトの壁打ちドラフト置き場
+# y0sh.net
 
-2026-11-26 にマル（VM側）が用意したドラフトです。
-正はあなたの Arch ローカル。採用するものだけ Git 経由で取り込んでください。
+Personal base station for projects, technical worklogs, environment setup notes, and essays.
 
-## 中身
+Built with **Astro** and hosted on **Cloudflare Workers (Static Assets)**.
 
-- `REQUIREMENTS.md` — 決まっていること、IA、全部公開チェックリスト、
-  notashelf.dev の分解、ツール選定の比較記録、未決事項。
-- `templates/` — 4種のコンテンツ・テンプレート（ツール／検証ログ／環境記録／エッセイ）。
-- `site/` — Astro 雛形（2026-11-26 決定: Astro + Cloudflare Workers Static Assets）。
-  手順は `site/README.md`、Arch への受け渡しは `HANDOFF.md` を参照。
+## Structure
 
-## 前提（2026-11-26 決定済み）
+- `src/content.config.ts` — Content Collections schema (`projects`, `worklogs`, `notes`, `setup`).
+- `src/content/<collection>/` — Markdown entries managed via Git.
+- `src/layouts/BaseLayout.astro` — Matte dark/light monochrome theme and shared layout.
+- `src/pages/` — Top page (`index.astro`), section indices, article views, and `404.astro`.
+- `templates/` — Frontmatter and section templates for new entries.
+- `docs/` — Publishing checklist and architecture notes.
+- `wrangler.jsonc` — Cloudflare Workers Static Assets configuration (`./dist`).
 
-- 公開範囲は全部公開。自分用ビルドは作らない。伏せる情報は書く段階で除く
-  （`REQUIREMENTS.md` §4）。
-- ツールは **Astro**（理由: 数カ月後の自分が何をするか分からないので拡張性を取る）、
-  ホスティングは **Cloudflare Workers (Static Assets)**（新規プロジェクトは
-  Pages ではなく Workers が公式推奨。静的配信から始め、必要になったら
-  `@astrojs/cloudflare` を足す）。
-- Node は `.nvmrc`（26）で Arch 側に固定。Ubuntu の Node 24.22.1 と 26.13.1 の
-  両方でビルド確認済み。
-- y4p / y4Music-rs は一時停止中（完全終了ではない）。ここでは clone／ビルドしません。
-- PC 接続（Tailscale / MCP）は「また後で」。ここでは何も接続しません。
+## Local Development
 
-## 次の決めごと
+Requires Node.js `>=22.12.0` (`.nvmrc` pins `26`).
 
-GitHub リポジトリの作成（受け渡し用）か見た目の調整か → ドメイン・ライセンス →
-最初の1件（例: y4Music-rs の墓碑銘、環境記録の初版）→ RSS／検索／グラフの要否。
-詳細は `REQUIREMENTS.md` §7 と `HANDOFF.md` を参照してください。
-本格作業はサイドチャット「基地サイト（ベースステーション）」で進めます。
+```bash
+nvm use
+npm install
+npm run dev      # Start local dev server
+npm run build    # Build static output into ./dist
+```
+
+If npm 12+ blocks `esbuild` or `workerd` postinstall scripts, approve them with `npm install-scripts approve`.
+
+## Deployment (Cloudflare Workers)
+
+Designed for direct deployment from GitHub via Cloudflare Workers Builds:
+
+- **Build command**: `npm run build`
+- **Deploy command**: `npx wrangler deploy`
+
+For manual deployment from local:
+
+```bash
+npx wrangler login
+npm run deploy
+```
+
+## Publishing Policy
+
+Everything published in this repository is public. See [docs/publish-checklist.md](docs/publish-checklist.md) before removing `draft: true` from any entry.
