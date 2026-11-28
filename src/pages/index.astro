@@ -25,14 +25,27 @@ const fmt = formatDate;
   <!-- First View: fits cleanly within 1 viewport -->
   <div class="first-view">
     <section class="hero">
-      <span class="hero-kicker mono">00 / index</span>
+      <div class="kicker-wrap">
+        <span class="page-kicker mono">00 / index</span>
+        <span class="taper-line" aria-hidden="true"></span>
+      </div>
       <h1 class="hero-title">Hi there</h1>
       <div class="hero-intro">
         <p class="intro-lead">
-          ここは、私が面白い、難しい、あるいはニッチだと感じて夢中になったものや、作ったプロジェクト、日々の思考を集約する個人基地です。手を動かして得た検証の記録や気づきを、この一箇所にまとめています。
+          <span class="lang-ja">
+            面白さや難しさ、あるいはニッチさに惹かれて手を動かした記録や自作の道具、日々の思考を、外部のサービスに散逸させず手元に集約しておくための個人基地です。未来の自分にも辿れる形でここに格納しています。
+          </span>
+          <span class="lang-en">
+            A personal base station for keeping hands-on notes, self-made tools, and daily thoughts in one place under my own roof—preserved in a way my future self can always trace back.
+          </span>
         </p>
         <p class="intro-body">
-          中心にあるのは、Linux やソフトウェア、ハードウェアといった「動いているものの構造を解き明かし、自分の手で再定義・再設計すること」です。決まりきった手順（ハウツー）をなぞるよりも、実際に手を動かして試行錯誤しながら検証・構築していくリアルなプロセスや、難解なドキュメントを読み解いた記録を残すことに面白さを感じています。今は技術寄りの話題が多いですが、将来的には技術の枠だけにとどまらず、興味の向くままに扱う領域を広げていく予定です。ここに集めた道具や記録のどれかが、訪れるあなたの役に立てば嬉しいです。
+          <span class="lang-ja">
+            特定の分野や領域に閉じず、たとえば Linux やソフトウェア、ハードウェアといった動いているものの構造を解き明かし、自分の手で再定義・再設計することに関心があります。誰かに手順を教えるハウツーではなく、実際に試行錯誤して壊し、構築した生々しい検証のプロセスや、難解な一次資料を読み解いた痕跡を残すことに価値を置いています。いずれは技術の枠を超え、歴史や哲学、数学など関心の向くままに扱う領域を広げていく予定です。基本的には自分のための作業台ですが、ここに置いたものが、ふと立ち寄ったあなたのちょっとしたヒントになれば嬉しいです。
+          </span>
+          <span class="lang-en">
+            Rather than confining myself to a single domain, I enjoy taking apart how things work—whether Linux, software, or hardware—and rebuilding them in my own way. Instead of polished how-to guides, I value the raw process of trial, breakage, and decoding dense primary sources. Over time, I plan to expand beyond technology into history, philosophy, mathematics, and whatever else catches my curiosity. Primarily this is my own workbench, but if anything here gives a passing visitor a small hint, I'd be glad.
+          </span>
         </p>
       </div>
 
@@ -40,12 +53,14 @@ const fmt = formatDate;
         <a class="box jump-box" href="/setup/">
           <span class="jump-kicker mono">Environment</span>
           <strong class="jump-title">Setup Environment</strong>
-          <span class="jump-desc">Arch Linux / Neovim / Dotfiles と美学の記録</span>
+          <span class="jump-desc lang-ja">Arch Linux / Neovim / Dotfiles と美学の記録</span>
+          <span class="jump-desc lang-en">Arch Linux, Neovim, dotfiles, and system aesthetics</span>
         </a>
         <a class="box jump-box" href="/notes/">
           <span class="jump-kicker mono">Profile</span>
           <strong class="jump-title">About Me</strong>
-          <span class="jump-desc">興味領域や背景など、詳しい自己紹介は Notes へ</span>
+          <span class="jump-desc lang-ja">興味領域や背景など、詳しい自己紹介は Notes へ</span>
+          <span class="jump-desc lang-en">Interests, background, and longer notes</span>
         </a>
       </div>
     </section>
@@ -64,7 +79,7 @@ const fmt = formatDate;
   <section id="projects" class="section section-first">
     <div class="section-head">
       <h2 class="section-title">Projects</h2>
-      <a class="section-more" href="/projects/">all -&gt;</a>
+      <a class="section-more" href="/projects/">view all</a>
     </div>
 
     {topProjects.length === 0 ? (
@@ -72,17 +87,20 @@ const fmt = formatDate;
         <div class="box bento-lead placeholder">
           <span class="meta-row"><span>picked up #1</span></span>
           <h3>Picked-up Project</h3>
-          <p>注目の自作ツール（featured / pinned）を配置するメイン枠。</p>
+          <p class="lang-ja">注目の自作ツール（featured / pinned）を配置するメイン枠。</p>
+          <p class="lang-en">Primary slot for a featured or pinned project.</p>
         </div>
         <div class="box placeholder">
           <span class="meta-row"><span>pinned #2</span></span>
           <h3>Pinned Project</h3>
-          <p>ピン留めプロジェクト #2</p>
+          <p class="lang-ja">ピン留めプロジェクト #2</p>
+          <p class="lang-en">Pinned project #2</p>
         </div>
         <div class="box placeholder">
           <span class="meta-row"><span>pinned #3</span></span>
           <h3>Pinned Project</h3>
-          <p>ピン留めプロジェクト #3</p>
+          <p class="lang-ja">ピン留めプロジェクト #3</p>
+          <p class="lang-en">Pinned project #3</p>
         </div>
       </div>
     ) : (
@@ -110,7 +128,7 @@ const fmt = formatDate;
   <section class="section">
     <div class="section-head">
       <h2 class="section-title">WorkLogs</h2>
-      <a class="section-more" href="/worklogs/">all -&gt;</a>
+      <a class="section-more" href="/worklogs/">view all</a>
     </div>
 
     {topWorklogs.length === 0 ? (
@@ -119,7 +137,8 @@ const fmt = formatDate;
           <div class="box placeholder">
             <div class="meta-row"><time>2026-11-28</time><span>[JA]</span></div>
             <h3>{label}</h3>
-            <p>検証記録・翻訳ドキュメント・ベンチマークの抜粋。</p>
+            <p class="lang-ja">検証記録・翻訳ドキュメント・ベンチマークの抜粋。</p>
+            <p class="lang-en">Verification logs, translations, and benchmark excerpts.</p>
           </div>
         ))}
       </div>
@@ -144,7 +163,7 @@ const fmt = formatDate;
   <section class="section">
     <div class="section-head">
       <h2 class="section-title">Notes</h2>
-      <a class="section-more" href="/notes/">all -&gt;</a>
+      <a class="section-more" href="/notes/">view all</a>
     </div>
 
     {topNotes.length === 0 ? (
@@ -181,6 +200,7 @@ const fmt = formatDate;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    background: var(--hero-glow);
   }
 
   .hero {
@@ -189,18 +209,10 @@ const fmt = formatDate;
     padding-top: 2rem;
   }
 
-  .hero-kicker {
-    display: block;
-    margin-bottom: 0.55rem;
-    font-size: 0.78rem;
-    letter-spacing: 0.06em;
-    color: var(--dim);
-  }
-
   .hero-title {
     margin: 0 0 1.4rem;
-    font-size: 1.65rem;
-    font-weight: 600;
+    font-size: 1.75rem;
+    font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.3;
     color: var(--fg);
@@ -219,6 +231,7 @@ const fmt = formatDate;
 
   .intro-lead {
     font-size: 1.04rem;
+    font-weight: 500;
     color: var(--fg);
     line-height: 1.8;
   }
@@ -244,10 +257,11 @@ const fmt = formatDate;
   }
 
   .jump-kicker {
-    font-size: 0.72rem;
+    font-size: 0.74rem;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--dim);
+    color: var(--muted);
   }
 
   .jump-title {
@@ -275,14 +289,13 @@ const fmt = formatDate;
     align-items: center;
     justify-content: center;
     padding: 0.65rem 1rem;
-    color: var(--dim);
+    color: var(--muted);
     transition: color 0.18s ease, transform 0.2s ease;
   }
 
   .fold-trigger:hover {
     color: var(--fg);
     transform: translateY(2px);
-    opacity: 1;
   }
 
   .section-first {
@@ -338,7 +351,7 @@ const fmt = formatDate;
 
   .badge-featured {
     color: var(--fg);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   /* Notes: Vertical Stack */
@@ -366,8 +379,8 @@ const fmt = formatDate;
   }
 
   .note-row time {
-    font-size: 0.78rem;
-    color: var(--dim);
+    font-size: 0.8rem;
+    color: var(--muted);
     flex-shrink: 0;
   }
 
@@ -378,7 +391,7 @@ const fmt = formatDate;
   }
 
   .placeholder {
-    opacity: 0.65;
+    opacity: 0.75;
   }
 
   @media (max-width: 720px) {

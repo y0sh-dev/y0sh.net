@@ -9,12 +9,20 @@ const entries = (await getCollection('setup', ({ data }) => !data.draft))
 
 <BaseLayout title="Setup" description="Arch Linux、Neovim、Dotfiles、ハードウェアと美学の記録。">
   <header class="page-head">
+    <div class="kicker-wrap">
+      <span class="page-kicker mono">04 / setup</span>
+      <span class="taper-line" aria-hidden="true"></span>
+    </div>
     <h1>Setup &amp; Environments</h1>
-    <p>Dotfiles の展示、Arch Linux を選ぶ理由、ハードウェアやオーディオ環境の記録。</p>
+    <p class="lang-ja">Dotfiles の展示、Arch Linux を選ぶ理由、ハードウェアやオーディオ環境の記録。</p>
+    <p class="lang-en">Dotfiles, Arch Linux setup, hardware, and audio chain.</p>
   </header>
 
   {entries.length === 0 ? (
-    <p class="empty-msg">まだ公開された環境記録はありません。</p>
+    <p class="empty-msg">
+      <span class="lang-ja">まだ公開された環境記録はありません。</span>
+      <span class="lang-en">No published setup records yet.</span>
+    </p>
   ) : (
     <div class="list-stack">
       {entries.map((entry) => (
