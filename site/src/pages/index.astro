@@ -21,39 +21,46 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
 <BaseLayout title="Index" description="y0sh.net — personal base station for projects, worklogs, and notes.">
-  <!-- Hero: Intro / What this website? -->
-  <section class="hero">
-    <h1 class="hero-title">Hi there</h1>
-    <div class="hero-intro">
-      <p>
-        ここは、私が特に面白い、難しい、あるいはニッチだと感じて夢中になったものや、作ったプロジェクト、日々の思考を共有する場所です。私が手を動かして得たすべてを、この一箇所に集約しています。
-      </p>
-      <p>
-        中心にあるのは、例えば Linux やソフトウェア、ハードウェアといった「動いているものの構造を解き明かし、自分の手で再定義・再設計すること」です。決まりきった手順（ハウツー）を並べるよりも、実際に試行錯誤しながら検証・構築するリアルなプロセスや、難解なドキュメントを読み解いた記録を残すことに面白さを感じています。将来的には技術の枠を超えて、興味の向くままに扱う領域を広げていく予定です。ここにある何かが、あなたの役に立てば嬉しいです。
-      </p>
-    </div>
+  <!-- First View: fits cleanly within 1 viewport -->
+  <div class="first-view">
+    <section class="hero">
+      <span class="hero-kicker mono">00 / base-station</span>
+      <h1 class="hero-title">Hi there</h1>
+      <div class="hero-intro">
+        <p class="intro-lead">
+          ここは、私が面白い、難しい、あるいはニッチだと感じて夢中になったものや、作ったプロジェクト、日々の思考を集約する個人基地です。手を動かして得た検証の記録や気づきを、この一箇所にまとめています。
+        </p>
+        <p class="intro-body">
+          中心にあるのは、Linux やソフトウェア、ハードウェアといった「動いているものの構造を解き明かし、自分の手で再定義・再設計すること」です。決まりきった手順（ハウツー）をなぞるよりも、実際に手を動かして試行錯誤しながら検証・構築していくリアルなプロセスや、難解なドキュメントを読み解いた記録を残すことに面白さを感じています。今は技術寄りの話題が多いですが、将来的には技術の枠だけにとどまらず、興味の向くままに扱う領域を広げていく予定です。ここに集めた道具や記録のどれかが、訪れるあなたの役に立てば嬉しいです。
+        </p>
+      </div>
 
-    <div class="hero-jumps">
-      <a class="box jump-box" href="/setup/">
-        <span class="jump-kicker mono">Environment</span>
-        <strong class="jump-title">Setup Environment</strong>
-        <span class="jump-desc">Arch Linux / Neovim / Dotfiles と美学の記録</span>
-        <span class="jump-arrow mono">-&gt;</span>
-      </a>
-      <a class="box jump-box" href="/notes/">
-        <span class="jump-kicker mono">Profile</span>
-        <strong class="jump-title">About Me</strong>
-        <span class="jump-desc">興味領域や背景など、詳しい自己紹介は Notes へ</span>
-        <span class="jump-arrow mono">-&gt;</span>
+      <div class="hero-jumps">
+        <a class="box jump-box" href="/setup/">
+          <span class="jump-kicker mono">Environment</span>
+          <strong class="jump-title">Setup Environment</strong>
+          <span class="jump-desc">Arch Linux / Neovim / Dotfiles と美学の記録</span>
+        </a>
+        <a class="box jump-box" href="/notes/">
+          <span class="jump-kicker mono">Profile</span>
+          <strong class="jump-title">About Me</strong>
+          <span class="jump-desc">興味領域や背景など、詳しい自己紹介は Notes へ</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Simple open-top inverted triangle separating First View from Content -->
+    <div class="fold-divider">
+      <a class="fold-trigger" href="#projects" aria-label="Scroll to Projects">
+        <svg width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M1.5 1.5L7 6.5L12.5 1.5" />
+        </svg>
       </a>
     </div>
-  </section>
-
-  <!-- Breathing room below hero -->
-  <div class="hero-breathing" aria-hidden="true"></div>
+  </div>
 
   <!-- Projects: Asymmetric Bento Grid (1 large left + 2 stacked right) -->
-  <section class="section">
+  <section id="projects" class="section section-first">
     <div class="section-head">
       <h2 class="section-title">Projects</h2>
       <a class="section-more" href="/projects/">all -&gt;</a>
@@ -109,7 +116,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
       <div class="grid-worklogs">
         {['Latest WorkLog', 'Second Latest WorkLog', 'Third WorkLog', 'Fourth WorkLog'].map((label) => (
           <div class="box placeholder">
-            <div class="meta-row"><time>2026-11-27</time><span>[JA]</span></div>
+            <div class="meta-row"><time>2026-11-28</time><span>[JA]</span></div>
             <h3>{label}</h3>
             <p>検証記録・翻訳ドキュメント・ベンチマークの抜粋。</p>
           </div>
@@ -145,7 +152,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
           <div class="box note-card placeholder">
             <div class="note-row">
               <span class="note-title">{label}</span>
-              <time class="mono">2026-11-27</time>
+              <time class="mono">2026-11-28</time>
             </div>
           </div>
         ))}
@@ -167,13 +174,30 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
 </BaseLayout>
 
 <style>
-  /* Hero */
+  /* Hero / First View */
+  .first-view {
+    min-height: calc(100svh - 7.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
   .hero {
-    margin-top: clamp(7rem, 20vh, 14rem);
+    margin-top: auto;
+    margin-bottom: auto;
+    padding-top: 2rem;
+  }
+
+  .hero-kicker {
+    display: block;
+    margin-bottom: 0.55rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    color: var(--dim);
   }
 
   .hero-title {
-    margin: 0 0 1.25rem;
+    margin: 0 0 1.4rem;
     font-size: 1.65rem;
     font-weight: 600;
     letter-spacing: -0.02em;
@@ -182,43 +206,52 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
   }
 
   .hero-intro {
-    max-width: min(92ch, 88%);
+    max-width: 74ch;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.35rem;
   }
 
   .hero-intro p {
     margin: 0;
-    font-size: 1rem;
-    color: #d6dae2;
+  }
+
+  .intro-lead {
+    font-size: 1.04rem;
+    color: var(--fg);
     line-height: 1.8;
   }
 
+  .intro-body {
+    font-size: 0.96rem;
+    color: var(--body-fg);
+    line-height: 1.85;
+  }
+
   .hero-jumps {
-    margin-top: 2.5rem;
+    margin-top: 3.25rem;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
+    gap: 1.25rem;
   }
 
   .jump-box {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
-    padding: 1.4rem 1.6rem;
+    gap: 0.35rem;
+    padding: 1.6rem 1.75rem;
   }
 
   .jump-kicker {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--accent);
+    letter-spacing: 0.08em;
+    color: var(--dim);
   }
 
   .jump-title {
-    font-size: 1.08rem;
-    font-weight: 600;
+    font-size: 1.12rem;
+    font-weight: 700;
     color: var(--fg);
   }
 
@@ -227,18 +260,33 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
     color: var(--muted);
   }
 
-  .jump-arrow {
-    margin-top: 0.5rem;
-    font-size: 0.85rem;
+  /* Fold separator */
+  .fold-divider {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem 0 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .fold-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.65rem 1rem;
     color: var(--dim);
+    transition: color 0.18s ease, transform 0.2s ease;
   }
 
-  .jump-box:hover .jump-arrow {
-    color: var(--accent);
+  .fold-trigger:hover {
+    color: var(--fg);
+    transform: translateY(2px);
+    opacity: 1;
   }
 
-  .hero-breathing {
-    height: 4.5rem;
+  .section-first {
+    margin-top: 0;
+    scroll-margin-top: 5.5rem;
   }
 
   /* Projects: Asymmetric Bento */
@@ -246,7 +294,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
     display: grid;
     grid-template-columns: 1.15fr 1fr;
     grid-template-rows: auto auto;
-    gap: 1rem;
+    gap: 1.25rem;
   }
 
   .bento-lead {
@@ -254,13 +302,18 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 220px;
+    min-height: 240px;
+  }
+
+  .bento-lead h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
   }
 
   .project-card h3,
   .worklog-card h3,
   .placeholder h3 {
-    margin: 0.65rem 0 0.35rem;
+    margin: 0.7rem 0 0.4rem;
     font-size: 1.08rem;
     font-weight: 600;
     color: var(--fg);
@@ -272,29 +325,30 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
     margin: 0;
     font-size: 0.88rem;
     color: var(--muted);
-    line-height: 1.55;
+    line-height: 1.6;
   }
 
   /* WorkLogs: 2x2 Grid */
   .grid-worklogs {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
+    gap: 1.25rem;
   }
 
   .badge-featured {
-    color: var(--accent);
+    color: var(--fg);
+    font-weight: 600;
   }
 
   /* Notes: Vertical Stack */
   .stack-notes {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.9rem;
   }
 
   .note-card {
-    padding: 1.1rem 1.4rem;
+    padding: 1.2rem 1.55rem;
   }
 
   .note-row {
@@ -306,32 +360,40 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
 
   .note-title {
     font-size: 1rem;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--fg);
   }
 
   .note-row time {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--dim);
     flex-shrink: 0;
   }
 
   .note-desc {
-    margin: 0.3rem 0 0;
+    margin: 0.35rem 0 0;
     font-size: 0.86rem;
     color: var(--muted);
   }
 
   .placeholder {
-    opacity: 0.55;
+    opacity: 0.65;
   }
 
   @media (max-width: 720px) {
-    .hero {
-      margin-top: 1rem;
+    .first-view {
+      min-height: auto;
     }
-    .hero-breathing {
-      height: 2.5rem;
+    .hero {
+      margin-top: 1.5rem;
+      padding-top: 0;
+    }
+    .hero-intro {
+      max-width: 100%;
+    }
+    .fold-divider {
+      margin: 2.5rem 0 2rem;
+      padding: 1rem 0;
     }
     .hero-jumps,
     .bento-projects,
