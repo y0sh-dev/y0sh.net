@@ -1,10 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../utils/format';
 
 const entries = (await getCollection('setup', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const fmt = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
 <BaseLayout title="Setup" description="Arch Linux、Neovim、Dotfiles、ハードウェアと美学の記録。">
@@ -20,7 +20,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
       {entries.map((entry) => (
         <a href={`/setup/${entry.id}/`} class="box">
           <div class="meta-row">
-            <time>{fmt(entry.data.date)}</time>
+            <time>{formatDate(entry.data.date)}</time>
           </div>
           <h2>{entry.data.title}</h2>
           {entry.data.description && <p>{entry.data.description}</p>}
