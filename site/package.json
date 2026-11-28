@@ -1,1 +1,0 @@
-{"engines":{"node":">=22.12.0"},"name":"base-station","private":true,"scripts":{"build":"ASTRO_TELEMETRY_DISABLED=1 astro build","deploy":"ASTRO_TELEMETRY_DISABLED=1 astro build && wrangler deploy","dev":"astro dev","preview":"astro preview"},"type":"module","version":"0.1.0","dependencies":{"astro":"^7.4.13"},"devDependencies":{"typescript":"^7.0.2","wrangler":"^4.168.0"}}

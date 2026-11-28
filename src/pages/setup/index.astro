@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../utils/format';
+
+const entries = (await getCollection('setup', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title="Setup" description="Arch Linux、Neovim、Dotfiles、ハードウェアと美学の記録。">
+  <header class="page-head">
+    <h1>Setup &amp; Environments</h1>
+    <p>Dotfiles の展示、Arch Linux を選ぶ理由、ハードウェアやオーディオ環境の記録。</p>
+  </header>
+
+  {entries.length === 0 ? (
+    <p class="empty-msg">まだ公開された環境記録はありません。</p>
+  ) : (
+    <div class="list-stack">
+      {entries.map((entry) => (
+        <a href={`/setup/${entry.id}/`} class="box">
+          <div class="meta-row">
+            <time>{formatDate(entry.data.date)}</time>
+          </div>
+          <h2>{entry.data.title}</h2>
+          {entry.data.description && <p>{entry.data.description}</p>}
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>

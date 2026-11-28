@@ -1,0 +1,40 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../components/ArticleLayout.astro';
+import { formatDate } from '../../utils/format';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects', ({ data }) => !data.draft);
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<ArticleLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  tags={entry.data.tags}
+  headings={headings}
+  backHref="/projects/"
+  backLabel="Projects"
+>
+  <Fragment slot="meta">
+    <span class:list={['status-dot', `status-${entry.data.status}`]}>{entry.data.status}</span>
+    {entry.data.language && <span>{entry.data.language}</span>}
+    {entry.data.license && <span>{entry.data.license}</span>}
+    <time>{formatDate(entry.data.date)}</time>
+    {entry.data.updated && <span>updated {formatDate(entry.data.updated)}</span>}
+  </Fragment>
+
+  <Fragment slot="submeta">
+    {entry.data.repo && (
+      <p class="mono" style="font-size: 0.85rem; margin-top: 0.75rem; color: var(--muted);">
+        Repository: {entry.data.repo}
+      </p>
+    )}
+  </Fragment>
+
+  <Content />
+</ArticleLayout>

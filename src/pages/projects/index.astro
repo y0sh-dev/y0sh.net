@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagFilter from '../../components/TagFilter.astro';
+
+const entries = (await getCollection('projects', ({ data }) => !data.draft))
+  .sort((a, b) => Number(b.data.pinned) - Number(a.data.pinned) || b.data.date.valueOf() - a.data.date.valueOf());
+const allTags = entries.flatMap((e) => e.data.tags);
+---
+
+<BaseLayout title="Projects" description="自作ツールのショーケースと設計ドキュメント。">
+  <header class="page-head">
+    <h1>Projects</h1>
+    <p>自作ツールやスクリプトのショーケースと、設計思想・仕様のドキュメント。</p>
+  </header>
+
+  <TagFilter tags={allTags} />
+
+  {entries.length === 0 ? (
+    <p class="empty-msg">まだ公開されたプロジェクトはありません。</p>
+  ) : (
+    <div class="list-stack">
+      {entries.map((entry) => (
+        <a href={`/projects/${entry.id}/`} class="box" data-tags={entry.data.tags.join(',')}>
+          <div class="meta-row">
+            <span class:list={['status-dot', `status-${entry.data.status}`]}>{entry.data.status}</span>
+            {entry.data.language && <span>{entry.data.language}</span>}
+          </div>
+          <h2>{entry.data.title}</h2>
+          {entry.data.description && <p>{entry.data.description}</p>}
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>

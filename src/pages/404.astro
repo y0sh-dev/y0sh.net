@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404" description="Page not found.">
+  <section class="not-found">
+    <span class="mono code-404">404</span>
+    <h1>Page not found</h1>
+    <p>お探しのページは存在しないか、移動した可能性があります。</p>
+    <a class="box home-link mono" href="/">&lt;- Index</a>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    margin-top: clamp(4rem, 15vh, 10rem);
+    max-width: 52ch;
+  }
+
+  .code-404 {
+    font-size: 0.85rem;
+    color: var(--dim);
+  }
+
+  .not-found h1 {
+    margin: 0.5rem 0 0.75rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .not-found p {
+    margin: 0 0 2.25rem;
+    color: var(--muted);
+  }
+
+  .home-link {
+    display: inline-block;
+    padding: 0.85rem 1.35rem;
+    font-size: 0.88rem;
+    color: var(--fg);
+  }
+</style>

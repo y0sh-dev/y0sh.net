@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagFilter from '../../components/TagFilter.astro';
+import { formatDate } from '../../utils/format';
+
+const entries = (await getCollection('notes', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const allTags = entries.flatMap((e) => e.data.tags);
+---
+
+<BaseLayout title="Notes" description="個人の思考とエッセイ。">
+  <header class="page-head">
+    <h1>Notes</h1>
+    <p>考えの言語化と、技術観・日々の考察。</p>
+  </header>
+
+  <TagFilter tags={allTags} />
+
+  {entries.length === 0 ? (
+    <p class="empty-msg">まだ公開された記事はありません。</p>
+  ) : (
+    <div class="list-stack">
+      {entries.map((entry) => (
+        <a href={`/notes/${entry.id}/`} class="box" data-tags={entry.data.tags.join(',')}>
+          <div class="meta-row">
+            <time>{formatDate(entry.data.date)}</time>
+            <span>[{entry.data.lang.toUpperCase()}]</span>
+          </div>
+          <h2>{entry.data.title}</h2>
+          {entry.data.description && <p>{entry.data.description}</p>}
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>

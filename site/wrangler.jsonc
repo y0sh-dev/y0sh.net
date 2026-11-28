@@ -1,9 +1,0 @@
-{
-  // Cloudflare Workers (Static Assets). 静的サイトなので Worker コードはなし。
-  // サーバー処理が要るページが出たら @astrojs/cloudflare を足す。
-  "name": "base-station",
-  "compatibility_date": "2026-11-26",
-  "assets": {
-    "directory": "./dist"
-  }
-}

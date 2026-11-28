@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagFilter from '../../components/TagFilter.astro';
+import { formatDate } from '../../utils/format';
+
+const entries = (await getCollection('worklogs', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const allTags = entries.flatMap((e) => e.data.tags);
+---
+
+<BaseLayout title="WorkLogs" description="検証ログ、英語ドキュメント和訳、環境再現手順、ベンチマーク記録。">
+  <header class="page-head">
+    <h1>WorkLogs</h1>
+    <p>気になった検証、英語ドキュメントの和訳、環境再現手順やベンチマーク記録。</p>
+  </header>
+
+  <TagFilter tags={allTags} />
+
+  {entries.length === 0 ? (
+    <p class="empty-msg">まだ公開された記事はありません。</p>
+  ) : (
+    <div class="list-stack">
+      {entries.map((entry) => (
+        <a href={`/worklogs/${entry.id}/`} class="box" data-tags={entry.data.tags.join(',')}>
+          <div class="meta-row">
+            <time>{formatDate(entry.data.date)}</time>
+            <span>[{entry.data.lang.toUpperCase()}]</span>
+            {entry.data.environment && <span>{entry.data.environment}</span>}
+          </div>
+          <h2>{entry.data.title}</h2>
+          {entry.data.description && <p>{entry.data.description}</p>}
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>
