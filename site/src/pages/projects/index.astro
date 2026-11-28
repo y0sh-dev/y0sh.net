@@ -29,13 +29,3 @@ const entries = (await getCollection('projects', ({ data }) => !data.draft))
     </div>
   )}
 </BaseLayout>
-
-<style>
-  .page-head { margin-bottom: 2.5rem; }
-  .page-head h1 { margin: 0 0 0.5rem; font-size: 1.85rem; letter-spacing: -0.02em; }
-  .page-head p { margin: 0; color: var(--muted); }
-  .list-stack { display: flex; flex-direction: column; gap: 0.9rem; }
-  .list-stack h2 { margin: 0.5rem 0 0.25rem; font-size: 1.15rem; color: var(--fg); }
-  .list-stack p { margin: 0; font-size: 0.9rem; color: var(--muted); }
-  .empty-msg { color: var(--muted); }
-</style>
