@@ -1,9 +1,10 @@
 ---
 title: "（タイトル）"
-date: 2026-11-26
-updated: 2026-11-26
+date: 2026-11-28
+updated: 2026-11-28
 description: "（1行概要）"
 tags: []
+lang: "ja"
 draft: true
 ---
 
