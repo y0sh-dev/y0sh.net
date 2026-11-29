@@ -317,6 +317,24 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
   html[data-lang="ja"] .lang-en { display: none !important; }
   html[data-lang="en"] .lang-ja { display: none !important; }
 
+  /* Height-locked bilingual container (prevents vertical shift on toggle) */
+  .lang-stack {
+    display: grid;
+  }
+
+  .lang-stack > .lang-ja,
+  .lang-stack > .lang-en {
+    grid-area: 1 / 1;
+  }
+
+  html[data-lang="ja"] .lang-stack > .lang-en,
+  html[data-lang="en"] .lang-stack > .lang-ja {
+    display: block !important;
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+
   html[data-lang="ja"] .lang-opt-ja,
   html[data-lang="en"] .lang-opt-en {
     color: var(--fg);
