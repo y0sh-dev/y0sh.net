@@ -14,8 +14,10 @@ const entries = (await getCollection('setup', ({ data }) => !data.draft))
       <span class="taper-line" aria-hidden="true"></span>
     </div>
     <h1>Setup &amp; Environments</h1>
-    <p class="lang-ja">Dotfiles の展示、Arch Linux を選ぶ理由、ハードウェアやオーディオ環境の記録。</p>
-    <p class="lang-en">Dotfiles, Arch Linux setup, hardware, and audio chain.</p>
+    <p class="lang-stack">
+      <span class="lang-ja">Dotfiles の展示、Arch Linux を選ぶ理由、ハードウェアやオーディオ環境の記録。</span>
+      <span class="lang-en">Dotfiles, Arch Linux setup, hardware, and audio chain.</span>
+    </p>
   </header>
 
   {entries.length === 0 ? (

@@ -15,8 +15,10 @@ const allTags = entries.flatMap((e) => e.data.tags);
       <span class="taper-line" aria-hidden="true"></span>
     </div>
     <h1>Projects</h1>
-    <p class="lang-ja">自作ツールやスクリプトのショーケースと、設計思想・仕様のドキュメント。</p>
-    <p class="lang-en">Personal tools and scripts — design philosophy, specs, and status.</p>
+    <p class="lang-stack">
+      <span class="lang-ja">自作ツールやスクリプトのショーケースと、設計思想・仕様のドキュメント。</span>
+      <span class="lang-en">Personal tools and scripts — design philosophy, specs, and status.</span>
+    </p>
   </header>
 
   <TagFilter tags={allTags} />
