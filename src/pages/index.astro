@@ -196,11 +196,30 @@ const fmt = formatDate;
 <style>
   /* Hero / First View */
   .first-view {
+    position: relative;
     min-height: calc(100svh - 7.5rem);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     background: var(--hero-glow);
+  }
+
+  .first-view > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Subtle micro-dot matrix faded around right whitespace */
+  .first-view::before {
+    content: "";
+    position: absolute;
+    inset: -1rem -1rem 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: radial-gradient(var(--pattern-color) 1px, transparent 1px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse 68% 62% at 78% 36%, #000 10%, transparent 74%);
+    mask-image: radial-gradient(ellipse 68% 62% at 78% 36%, #000 10%, transparent 74%);
   }
 
   .hero {
