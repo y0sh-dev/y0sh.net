@@ -2,9 +2,16 @@
 interface Props {
   title: string;
   description?: string;
+  ogType?: 'website' | 'article';
+  alternate?: { lang: 'ja' | 'en'; href: string };
 }
 
-const { title, description = 'y0sh.net — personal base station.' } = Astro.props;
+const {
+  title,
+  description = 'y0sh.net — personal base station.',
+  ogType = 'website',
+  alternate,
+} = Astro.props;
 const nav = [
   { href: '/projects/', label: 'Projects' },
   { href: '/worklogs/', label: 'WorkLogs' },
@@ -12,6 +19,10 @@ const nav = [
 ];
 const path = Astro.url.pathname;
 const pageTitle = title === 'Index' ? 'y0sh.net' : `${title} — y0sh.net`;
+const siteOrigin = Astro.site ?? new URL('https://y0sh.net');
+const canonicalUrl = new URL(path, siteOrigin).toString();
+const ogImageUrl = new URL('/og.png', siteOrigin).toString();
+const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() : undefined;
 ---
 
 <!doctype html>
@@ -20,7 +31,21 @@ const pageTitle = title === 'Index' ? 'y0sh.net' : `${title} — y0sh.net`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {alternate && alternateUrl && (
+      <link rel="alternate" hreflang={alternate.lang} href={alternateUrl} />
+    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="y0sh.net" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <title>{pageTitle}</title>
     <script is:inline>
       (() => {
@@ -264,6 +289,7 @@ const pageTitle = title === 'Index' ? 'y0sh.net' : `${title} — y0sh.net`;
     --fg: #e2dfd9;
     --body-fg: #d2cec6;
     --muted: #a39e94;
+    --pattern-color: rgba(226, 223, 217, 0.14);
     --box-highlight: rgba(255, 255, 255, 0.08);
     --hero-glow: radial-gradient(ellipse 75% 55% at 35% 30%, rgba(255, 248, 236, 0.035) 0%, transparent 70%);
     --radius: 6px;
@@ -282,6 +308,7 @@ const pageTitle = title === 'Index' ? 'y0sh.net' : `${title} — y0sh.net`;
     --fg: #22211e;
     --body-fg: #34322e;
     --muted: #56534d;
+    --pattern-color: rgba(34, 33, 30, 0.14);
     --box-highlight: rgba(255, 255, 255, 0.95);
     --hero-glow: none;
   }
