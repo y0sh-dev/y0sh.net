@@ -2,13 +2,17 @@
 import { getCollection, render } from 'astro:content';
 import ArticleLayout from '../../components/ArticleLayout.astro';
 import { formatDate } from '../../utils/format';
+import { findAlternate } from '../../utils/i18n';
 
 export async function getStaticPaths() {
   const entries = await getCollection('projects', ({ data }) => !data.draft);
-  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, alternate: findAlternate(entries, entry, 'projects') },
+  }));
 }
 
-const { entry } = Astro.props;
+const { entry, alternate } = Astro.props;
 const { Content, headings } = await render(entry);
 ---
 
@@ -17,6 +21,7 @@ const { Content, headings } = await render(entry);
   description={entry.data.description}
   tags={entry.data.tags}
   headings={headings}
+  alternate={alternate}
   backHref="/projects/"
   backLabel="Projects"
 >

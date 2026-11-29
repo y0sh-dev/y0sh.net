@@ -9,6 +9,7 @@ const base = {
   description: z.string().default(''),
   tags: z.array(z.string()).default([]),
   lang: z.enum(['ja', 'en']).default('ja'),
+  translationKey: z.string().optional(),
   draft: z.boolean().default(false),
 };
 

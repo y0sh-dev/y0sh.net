@@ -1,12 +1,14 @@
 ---
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import type { AlternateLink } from '../utils/i18n';
 
 interface Props {
   title: string;
   description?: string;
   tags?: string[];
   headings?: MarkdownHeading[];
+  alternate?: AlternateLink;
   backHref: string;
   backLabel: string;
 }
@@ -16,6 +18,7 @@ const {
   description = '',
   tags = [],
   headings = [],
+  alternate,
   backHref,
   backLabel,
 } = Astro.props;
@@ -23,11 +26,14 @@ const {
 const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} ogType="article" alternate={alternate}>
   <article class="prose">
     <header class="article-header">
       <div class="meta-row">
         <slot name="meta" />
+        {alternate && (
+          <a class="alt-lang-link" href={alternate.href}>{alternate.label} -&gt;</a>
+        )}
       </div>
       <h1>{title}</h1>
       {description && <p class="article-lead">{description}</p>}
@@ -70,6 +76,14 @@ const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 
   .article-header .meta-row {
     margin-bottom: 0.85rem;
+  }
+
+  .alt-lang-link {
+    color: var(--fg);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--muted);
   }
 
   .article-lead {
