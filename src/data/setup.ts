@@ -21,15 +21,16 @@ export const setupGroups: SetupGroup[] = [
     title: 'Core',
     items: [
       { label: 'OS', value: 'Arch Linux' },
-      { label: 'Dotfiles', value: 'yadm', href: 'https://github.com/y0sh-dev/yosana-dotfiles' },
+      { label: 'Dotfiles', value: 'yadm', href: 'https://github.com/y0sh-dev/yosana-dotfiles', note: 'y0sh-dev/yosana-dotfiles' },
+      { label: 'IME', value: 'fcitx5' },
       { label: 'Portal', value: 'xdg-desktop-portal' },
     ],
   },
   {
     title: 'Compositor & Shell',
     items: [
-      { label: 'Compositor', value: 'Hyprland' },
-      { label: 'Widgets / Bar', value: 'QuickShell / Eww' },
+      { label: 'Compositor', value: 'Hyprland', note: 'hyprlua — modular Lua configuration' },
+      { label: 'Shell / Bar', value: 'Quickshell', note: 'QML panels, native MPRIS IPC (legacy Eww retained)' },
       { label: 'Launcher', value: 'Rofi' },
       { label: 'Notification', value: 'SwayNC' },
     ],
@@ -40,15 +41,16 @@ export const setupGroups: SetupGroup[] = [
       { label: 'Terminal', value: 'Kitty' },
       { label: 'Shell', value: 'Zsh' },
       { label: 'Editor', value: 'Neovim' },
+      { label: 'Clipboard', value: 'cliphist', note: 'y4p-rofi integration' },
     ],
   },
   {
     title: 'Utilities & Audio',
     items: [
-      { label: 'Audio', value: 'PipeWire' },
-      { label: 'Screenshot', value: 'Satty' },
-      { label: 'Colours', value: 'pywal' },
-      { label: 'Fonts', value: 'fontconfig' },
+      { label: 'Audio', value: 'PipeWire', note: 'with EasyEffects inline DSP' },
+      { label: 'Capture', value: 'Grim + Slurp + Satty', note: 'wf-recorder for video' },
+      { label: 'Display / Color', value: 'hyprsunset / hyprpicker' },
+      { label: 'Colours / Font', value: 'pywal / fontconfig' },
     ],
   },
 ];
