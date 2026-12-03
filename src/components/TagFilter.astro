@@ -39,10 +39,17 @@ const uniqueTags = Array.from(new Set(tags)).sort((a, b) => a.localeCompare(b));
 
 <style>
   .tag-filter {
+    max-width: 78%;
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-bottom: 1.75rem;
+  }
+
+  @media (max-width: 900px) {
+    .tag-filter {
+      max-width: 100%;
+    }
   }
 
   .tag-btn {
