@@ -2,12 +2,13 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate } from '../../utils/format';
+import { dotfilesRepo, setupGroups } from '../../data/setup';
 
 const entries = (await getCollection('setup', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<BaseLayout title="Setup" description="Arch Linux、Neovim、Dotfiles、ハードウェアと美学の記録。">
+<BaseLayout title="Setup" description="Arch Linux、Hyprland、QuickShell、Neovim、Dotfiles の構成記録。">
   <header class="page-head">
     <div class="kicker-wrap">
       <span class="page-kicker mono">04 / setup</span>
@@ -15,27 +16,190 @@ const entries = (await getCollection('setup', ({ data }) => !data.draft))
     </div>
     <h1>Setup &amp; Environments</h1>
     <p class="lang-stack">
-      <span class="lang-ja">Dotfiles の展示、Arch Linux を選ぶ理由、ハードウェアやオーディオ環境の記録。</span>
-      <span class="lang-en">Dotfiles, Arch Linux setup, hardware, and audio chain.</span>
+      <span class="lang-ja">現在の構成スナップショットと Dotfiles、環境設計・移行の記録。</span>
+      <span class="lang-en">Current environment snapshot, dotfiles, and notes on system design.</span>
     </p>
   </header>
 
-  {entries.length === 0 ? (
-    <p class="empty-msg">
-      <span class="lang-ja">まだ公開された環境記録はありません。</span>
-      <span class="lang-en">No published setup records yet.</span>
-    </p>
-  ) : (
-    <div class="list-stack">
-      {entries.map((entry) => (
-        <a href={`/setup/${entry.id}/`} class="box">
-          <div class="meta-row">
-            <time>{formatDate(entry.data.date)}</time>
-          </div>
-          <h2>{entry.data.title}</h2>
-          {entry.data.description && <p>{entry.data.description}</p>}
-        </a>
+  <!-- Dotfiles Repository -->
+  <a
+    class="box repo-box"
+    href={dotfilesRepo.url}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <div class="meta-row">
+      <span>dotfiles</span>
+      <span>managed with {dotfilesRepo.manager}</span>
+    </div>
+    <div class="repo-main">
+      <strong class="repo-name mono">{dotfilesRepo.name}</strong>
+      <span class="repo-action mono">github -&gt;</span>
+    </div>
+  </a>
+
+  <!-- Current Stack -->
+  <section class="setup-section">
+    <div class="section-head">
+      <h2 class="section-title">Current Stack</h2>
+      <span class="section-more">snapshot</span>
+    </div>
+
+    <div class="stack-grid">
+      {setupGroups.map((group) => (
+        <div class="box stack-card">
+          <h3 class="stack-title mono">{group.title}</h3>
+          <dl class="stack-list">
+            {group.items.map((item) => (
+              <div class="stack-row">
+                <dt class="mono">{item.label}</dt>
+                <dd>
+                  {item.href ? (
+                    <a href={item.href} target="_blank" rel="noopener noreferrer">
+                      {item.value}
+                    </a>
+                  ) : (
+                    <span>{item.value}</span>
+                  )}
+                  {item.note && <small class="stack-note">{item.note}</small>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       ))}
     </div>
-  )}
+  </section>
+
+  <!-- Setup Notes & Migration Logs -->
+  <section class="setup-section">
+    <div class="section-head">
+      <h2 class="section-title">Notes &amp; Logs</h2>
+    </div>
+
+    {entries.length === 0 ? (
+      <p class="empty-msg">
+        <span class="lang-ja">環境設計や移行に関する記事（why-arch 等）を順次追加予定です。</span>
+        <span class="lang-en">Notes on environment choices and migrations (e.g. why-arch) will be added here.</span>
+      </p>
+    ) : (
+      <div class="list-stack">
+        {entries.map((entry) => (
+          <a href={`/setup/${entry.id}/`} class="box">
+            <div class="meta-row">
+              <time>{formatDate(entry.data.date)}</time>
+              <span>[{entry.data.lang.toUpperCase()}]</span>
+            </div>
+            <h2>{entry.data.title}</h2>
+            {entry.data.description && <p>{entry.data.description}</p>}
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
 </BaseLayout>
+
+<style>
+  .repo-box {
+    padding: 1.35rem 1.65rem;
+  }
+
+  .repo-main {
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .repo-name {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .repo-action {
+    font-size: 0.82rem;
+    color: var(--muted);
+    transition: color 0.16s ease;
+  }
+
+  .repo-box:hover .repo-action {
+    color: var(--fg);
+  }
+
+  .setup-section {
+    margin-top: 4.5rem;
+  }
+
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+
+  .stack-card {
+    padding: 1.4rem 1.6rem;
+  }
+
+  .stack-title {
+    margin: 0 0 1rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  .stack-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .stack-row {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+    font-size: 0.92rem;
+  }
+
+  .stack-row dt {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .stack-row dd {
+    margin: 0;
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  .stack-row dd a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--muted);
+  }
+
+  .stack-row dd a:hover {
+    opacity: 0.82;
+  }
+
+  .stack-note {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  @media (max-width: 720px) {
+    .stack-grid {
+      grid-template-columns: 1fr;
+    }
+    .stack-row {
+      grid-template-columns: 6.5rem 1fr;
+    }
+  }
+</style>
