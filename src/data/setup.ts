@@ -1,3 +1,9 @@
+/**
+ * Current environment snapshot rendered as a flat specification sheet on `/setup/`.
+ * Keep entries concise (use `note` for 1-line design intent) and bump `snapshotDate`
+ * whenever tools or desktop components change. Deeper rationale belongs in
+ * `src/content/setup/*.md`.
+ */
 export interface SetupItem {
   label: string;
   value: string;

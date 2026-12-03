@@ -5,8 +5,14 @@ updated: 2026-11-28
 description: "（1行概要）"
 tags: []
 lang: "ja"
+# translationKey: ""
 draft: true
 ---
+
+<!--
+  Current tool list lives in `src/data/setup.ts` (Current Stack).
+  Use this Markdown entry for *why* choices were made, trade-offs, or migration logs.
+-->
 
 ## 構成
 
