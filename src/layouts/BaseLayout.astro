@@ -798,7 +798,7 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
   .page-head p {
     margin: 0;
     color: var(--muted);
-    max-width: 68ch;
+    max-width: 78%;
   }
 
   .list-stack {
@@ -826,7 +826,7 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
 
   /* Article prose */
   .prose {
-    max-width: 74ch;
+    max-width: 78%;
     margin-top: 2rem;
   }
 
@@ -843,6 +843,7 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
     font-weight: 700;
     margin: 3rem 0 0.9rem;
     letter-spacing: -0.01em;
+    scroll-margin-top: 5.5rem;
   }
 
   .prose h3 {
@@ -850,6 +851,7 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
     font-weight: 600;
     margin: 2.25rem 0 0.65rem;
     color: var(--fg);
+    scroll-margin-top: 5.5rem;
   }
 
   .prose p,
@@ -950,6 +952,10 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
     }
     .nav-inner {
       padding-right: 3.5rem;
+    }
+    .page-head p,
+    .prose {
+      max-width: 100%;
     }
   }
 
