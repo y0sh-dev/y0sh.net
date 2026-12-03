@@ -10,6 +10,8 @@ export interface SetupGroup {
   items: SetupItem[];
 }
 
+export const snapshotDate = '2026-12';
+
 export const dotfilesRepo = {
   name: 'y0sh-dev/yosana-dotfiles',
   url: 'https://github.com/y0sh-dev/yosana-dotfiles',
