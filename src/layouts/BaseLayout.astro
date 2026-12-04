@@ -57,7 +57,6 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
           const lang = localStorage.getItem('y0sh-lang');
           if (lang === 'ja' || lang === 'en') {
             document.documentElement.dataset.lang = lang;
-            document.documentElement.lang = lang;
           }
         } catch {}
       })();
@@ -162,7 +161,6 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
         const root = document.documentElement;
         const next = root.dataset.lang === 'en' ? 'ja' : 'en';
         root.dataset.lang = next;
-        root.lang = next;
         try {
           localStorage.setItem('y0sh-lang', next);
         } catch {}
@@ -346,7 +344,7 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
   .lang-opt-ja,
   .lang-opt-en {
     display: inline-block;
-    min-width: 2ch;
+    min-width: 1.5rem;
     text-align: center;
   }
 
@@ -371,9 +369,6 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
     line-height: 1.7;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
-    /* Reserve the scrollbar track so page-height changes between
-       languages never shift the centered layout horizontally. */
-    scrollbar-gutter: stable;
   }
 
   body {
