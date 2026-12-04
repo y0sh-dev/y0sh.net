@@ -4,6 +4,8 @@ date: 2026-11-26
 updated: 2026-11-26
 description: "（1行概要）"
 tags: []
+lang: "ja"
+# translationKey: ""
 draft: true
 ---
 

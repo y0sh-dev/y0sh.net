@@ -54,11 +54,11 @@ const fmt = formatDate;
           <span class="jump-kicker mono">Environment</span>
           <strong class="jump-title">Setup Environment</strong>
           <span class="lang-stack">
-            <span class="jump-desc lang-ja">Arch Linux / Neovim / Dotfiles と美学の記録</span>
-            <span class="jump-desc lang-en">Arch Linux, Neovim, dotfiles, and system aesthetics</span>
+            <span class="jump-desc lang-ja">Arch Linux / Hyprland / Quickshell / Neovim と美学の記録</span>
+            <span class="jump-desc lang-en">Arch Linux, Hyprland, Quickshell, Neovim, and system aesthetics</span>
           </span>
         </a>
-        <a class="box jump-box" href="/notes/">
+        <a class="box jump-box" href="/notes/about/">
           <span class="jump-kicker mono">Profile</span>
           <strong class="jump-title">About Me</strong>
           <span class="lang-stack">
@@ -91,20 +91,17 @@ const fmt = formatDate;
         <div class="box bento-lead placeholder">
           <span class="meta-row"><span>picked up #1</span></span>
           <h3>Picked-up Project</h3>
-          <p class="lang-ja">注目の自作ツール（featured / pinned）を配置するメイン枠。</p>
-          <p class="lang-en">Primary slot for a featured or pinned project.</p>
+          <p class="lang-stack"><span class="lang-ja">注目の自作ツール（featured / pinned）を配置するメイン枠。</span><span class="lang-en">Primary slot for a featured or pinned project.</span></p>
         </div>
         <div class="box placeholder">
           <span class="meta-row"><span>pinned #2</span></span>
           <h3>Pinned Project</h3>
-          <p class="lang-ja">ピン留めプロジェクト #2</p>
-          <p class="lang-en">Pinned project #2</p>
+          <p class="lang-stack"><span class="lang-ja">ピン留めプロジェクト #2</span><span class="lang-en">Pinned project #2</span></p>
         </div>
         <div class="box placeholder">
           <span class="meta-row"><span>pinned #3</span></span>
           <h3>Pinned Project</h3>
-          <p class="lang-ja">ピン留めプロジェクト #3</p>
-          <p class="lang-en">Pinned project #3</p>
+          <p class="lang-stack"><span class="lang-ja">ピン留めプロジェクト #3</span><span class="lang-en">Pinned project #3</span></p>
         </div>
       </div>
     ) : (
@@ -141,8 +138,7 @@ const fmt = formatDate;
           <div class="box placeholder">
             <div class="meta-row"><time>2026-11-28</time><span>[JA]</span></div>
             <h3>{label}</h3>
-            <p class="lang-ja">検証記録・翻訳ドキュメント・ベンチマークの抜粋。</p>
-            <p class="lang-en">Verification logs, translations, and benchmark excerpts.</p>
+            <p class="lang-stack"><span class="lang-ja">検証記録・翻訳ドキュメント・ベンチマークの抜粋。</span><span class="lang-en">Verification logs, translations, and benchmark excerpts.</span></p>
           </div>
         ))}
       </div>
@@ -242,7 +238,7 @@ const fmt = formatDate;
   }
 
   .hero-intro {
-    max-width: 74ch;
+    max-width: 46rem;
     display: flex;
     flex-direction: column;
     gap: 1.35rem;

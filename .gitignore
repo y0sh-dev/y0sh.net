@@ -2,3 +2,12 @@ node_modules/
 dist/
 .astro/
 .wrangler/
+
+# Local drafts, planning notes, and prompt memos
+drafts/
+/*-draft.md
+/ROADMAP.md
+/anti-ai-slop.md
+/sample.md
+/*sample.md
+/*sample-*.md
