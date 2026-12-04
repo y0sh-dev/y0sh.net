@@ -49,7 +49,7 @@ export const setupGroups: SetupGroup[] = [
       { label: 'Terminal', value: 'Kitty' },
       { label: 'Shell', value: 'Zsh' },
       { label: 'Editor', value: 'Neovim' },
-      { label: 'Clipboard', value: 'cliphist', note: 'y4p-rofi integration' },
+      { label: 'Clipboard', value: 'y4p', note: 'self-built clipboard tool (y4p-rofi)' },
     ],
   },
   {
