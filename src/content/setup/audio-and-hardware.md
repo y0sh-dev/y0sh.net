@@ -12,13 +12,15 @@ draft: false
 
 ## 出力デバイスと信号経路
 
-オーディオインターフェースには Audio-Technica `AT-UMX3` を使い、出力先を用途で切り替えています。
+オーディオインターフェースは Audio-Technica `AT-UMX3` を使っています。今の環境を細かく詰める前に導入した機種をそのまま運用しており、ALSA 側（USB Audio `Altset 2`）では `S24_3LE`（24-bit）、`44100`〜`192000 Hz` で認識されています。
 
-- イヤホン: Moondrop `LAN 2 REF`
-- ヘッドホン: Audio-Technica `ATH-A500Z`
-- スピーカー: Creative `Pebble V2`
+出力先は用途で切り替えています。
 
-音声出力は終日使うため、音の分離と聴き疲れの少なさを基準に選びました。`AT-UMX3`（USB Audio `Altset 2`）は `/proc/asound/ATUMX3/stream0` 上で `S24_3LE`（24-bit）、`44100`〜`192000 Hz` に対応します。
+- イヤホン: Moondrop `LAN 2 REF`（ゲームや音楽を集中して聴くとき）
+- スピーカー: Creative `Pebble V2`（作業の背景で音楽を流すとき）
+- ヘッドホン: Audio-Technica `ATH-A500Z`（最近はあまり使わず控えに回している）
+
+どの出力先でも同じ基準で聴き疲れを抑えられるよう、再生側の調整はすべて前段の PipeWire と EasyEffects 側に寄せています。
 
 ## PipeWire のクロック設計とリサンプリング
 
@@ -32,21 +34,23 @@ Apps (pulse/native, F32) -> easyeffects_sink (F32 / 44100 Hz) -> AT-UMX3 (S24_3L
 
 Vivaldi 上の YouTube 再生も、実測では `pipewire-pulse` 経由で `float32le 2ch 44100Hz`（`node.rate = "1/44100"`）として `easyeffects_sink` に流れています。`clock.power-of-two-quantum = true` により `quantum 512` 時の遅延は約 11.6 ms です。XRUN（音飛び）を出さずに応答性を保てる値としてここへ落ち着きました。
 
-異なるレートが混在しリサンプリングが走る場面に備え、`pipewire-pulse.conf` と `client.conf` には **`resample.quality = 14`**（最大値）を指定しました。ディザは `wannamaker3`、フォーマットは `F32`、`channelmix.normalize = false` です。普段の視聴で `4` と `14` の差を聴き分けるのは難しいものの、現代の CPU 負荷では `14` 以外を選ぶ理由がありません。あわせて `pipewire.conf` で `cpu.zero.denormals = true` を有効にし、IIR フィルタの無音時に非正規化数で CPU 負荷が跳ねるのを防いでいます。
+異なるレートが混在してリサンプリングが走る場面に備え、`pipewire-pulse.conf` と `client.conf` には **`resample.quality = 14`**（最大値）とディザ `wannamaker3` を指定しました。普段の視聴で `4` と `14` の差を聴き分けるのは難しいものの、現代の CPU 負荷では `14` 以外を選ぶ理由がありません。
+
+グラフ内部のフォーマットは `pulse.default.format = F32` に揃え、`channelmix.normalize = false` を指定しています。`EasyEffects` を通る間は 32-bit 浮動小数点の精度を保ち、システム側で勝手なゲイン減衰を入れないためです。あわせて `pipewire.conf` で `cpu.zero.denormals = true` を有効にし、IIR フィルタの無音時に非正規化数で CPU 負荷が跳ねるのを防いでいます。
 
 ## EasyEffects と 32 バンド EQ の数値設計
 
 再生段の音作りは `EasyEffects`（`My-EasyEQ_2+Black`）で行っています。処理順は `equalizer#0` → `convolver#0`（IR 未指定）→ `crossfeed#0`（バイパス）→ `maximizer#0` です。`bass_enhancer#0` もバイパスしています。
 
-32 バンドの `equalizer#0` は `mode = IIR`、`APO (DR)` 実装、L/R 同一カーブ（`split-channels = false`）です。全体の振れ幅は **±1.2 dB 以内** に収めました。
+32 バンドの `equalizer#0` は `mode = IIR`、`APO (DR)` 実装、L/R 同一カーブ（`split-channels = false`）です。全体の振れ幅は **±1.2 dB 以内** に収めました。全デバイス共通で原音のバランスを残したまま、聴き疲れやノイズ感だけを薄く引く前提です。
 
 | 帯域 | 型 / ゲイン / Q 値 | 設計意図 |
 |---|---|---|
-| `16–40 Hz` | Bell / `+0.5`〜`+1.2 dB` (`Q=0.5–0.8`) | `31.5 Hz`（`+1.2 dB`）を頂点にサブベースの土台を補う |
-| `125–250 Hz` | Bell / `-0.3`〜`-1.0 dB` (`Q=0.8–1.2`) | `200 Hz`（`-1.0 dB`）を中心に中低域の籠もりを引く |
-| `1–1.6 kHz` | Bell / `+0.3`〜`+0.6 dB` (`Q=1.2`) | `1.25 kHz`（`+0.6 dB`）付近で主旋律の輪郭を出す |
-| `5–8 kHz` | Bell / `-0.3`〜`-0.8 dB` (`Q=1.8–1.9`) | 狭い Q 値で歯擦音と刺さる帯域だけを抜く |
-| `12.5–20 kHz` | Bell + `20 kHz` Hi-shelf / `+1.0`〜`+1.2 dB` | `16–20 kHz`（`+1.2 dB`）で上の抜けを残す |
+| `16–40 Hz` | Bell / `+0.5`〜`+1.2 dB` (`Q=0.5–0.8`) | `63–100 Hz` を `0.0 dB` に据え置き、キックやベースの濁りを増やさず超低域の厚みだけを残す |
+| `125–250 Hz` | Bell / `-0.3`〜`-1.0 dB` (`Q=0.8–1.2`) | `200 Hz`（`-1.0 dB`）を中心に、低音と声が被ってこもりやすい帯域を少し引く |
+| `1–1.6 kHz` / `3.15 kHz` | Bell / `+0.3`〜`+0.6 dB` (`Q=1.0–1.2`) | `200 Hz` 側を引いた分で中域が細くならないよう戻す（疲れやすい `2 kHz` / `4 kHz` は `0.0 dB`） |
+| `5–8 kHz` | Bell / `-0.3`〜`-0.8 dB` (`Q=1.8–1.9`) | ここだけ Q 値を急に狭め、全体を暗くせずサ行の歯擦音や金物の刺さる点だけを狙って抑える |
+| `12.5–20 kHz` | Bell + `20 kHz` Hi-shelf / `+1.0`〜`+1.2 dB` | `5–8 kHz` を狭く抜いたうえで `12.5 kHz` 以上だけを持ち上げ、高域の抜けを確保する |
 
 邪魔な帯域だけを小さく引くと、大きく持ち上げなくても低域の量感と高域の抜けが自然に際立ちます。前段には `input-gain = -0.25 dB` を入れました。最終段の `maximizer#0`（`threshold = -0.1 dB`、`release = 100.0 ms`）と合わせ、音圧を潰さずデジタルクリップだけを防ぐ構成です。
 
@@ -66,6 +70,6 @@ Arch Linux（`7.3.6-zen1-2-zen`）と Hyprland の組み合わせでは、**カ�
 
 ### RAM: 64 GB
 
-実容量 64 GB（iGPU 割り当て等を含め OS 認識は `60 Gi`）です。LTO 有効の大規模ビルド、仮想環境、ブラウザを同時に開いてもスワップに逃がさずに済みます。
+実容量 64 GB（iGPU 割り当て等を含め OS 認識は `60 Gi`）です。LTO 有効の大規模ビルド、検証用の仮想環境、ブラウザを同時に開いてもスワップに逃がさずに済みます。
 
 詳細な計測ログは、今後 `WorkLogs` 側へ切り出します。
