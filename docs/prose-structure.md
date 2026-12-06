@@ -1,45 +1,28 @@
-# Prose Structure & Anti-Slop Protocol
+# Writing Principles: Technical Honesty & Readability
 
-Structural rules, pre-generation constraints, and the two-pass audit workflow for `y0sh.net` prose.
-Use this alongside [style.md](./style.md) (voice, rhythm, register, and Never list).
+Guiding principles for prose on `y0sh.net`, used alongside [style.md](./style.md).
 
-## 1. Core Principle: Slop Is a Cluster
+## 1. The Goal Is Not Rule Compliance
 
-Individual markers do not prove AI slop on their own. Prose reads as slop when multiple patterns cluster in the same paragraph: significance inflation + rule-of-three padding + `Not-X-but-Y` + vague attribution + a neat summary closer.
+The purpose of writing here is **technical honesty and natural readability**, not passing an anti-AI checklist or performing "human-like" phrasing.
 
-Prevent structural slop before drafting, then run a separate surgical audit pass.
+- **Technical honesty**: Write only what was actually built, tested, measured, or reasoned through. Do not invent post-hoc rationales for things chosen casually, and do not inflate minor choices into grand philosophy.
+- **Plain clarity**: Aim for prose that reads smoothly from one fact to the next, neither stiff like an academic paper nor padded like a product pitch.
+- **Rules are diagnostic lenses, not laws**: Never twist a clear, accurate sentence into an awkward one just to dodge a banned phrase or hit a character count. If a contrast ("A ではなく B") or a summary line genuinely serves clarity, keep it.
 
-## 2. Pre-Generation Structural Rules
+## 2. Structural Habits That Help Readability
 
-- **Concrete Scene Register**: Write for a specific reader and purpose (e.g., "an engineer reading a setup note to trace exact configs and design trade-offs"), not generic "helpful" or "professional" prose.
-- **Claim-First, Fact-Last**: Open sections with the design decision or requirement, not throat-clearing (`〜の世界において`, `まず〜を見ていきましょう`). End on the last concrete fact without summary closers (`まとめると`, `いかがでしたか`, `参考になれば幸いです`).
-- **One Claim per Sentence**: State `Y` directly instead of `Not-X-but-Y` (`単なる〜ではない。〜だ`, `〜ではなく、〜`). Prefer plain verbs (`使う`, `動く`, `起きる`) over translated filler (`活用する`, `深掘りする`, `〜と言えるでしょう`).
-- **Domain Carve-Out**: Keep technical terms that carry real precision (`latency`, `quantum`, `IIR`, `robust` in engineering contexts). Ban only empty promotional adjectives (`シームレス`, `革新的`, `包括的`, `ゲームチェンジャー`).
-- **No Vague Attribution or Hedge Stacking**: Replace `〜と言われている` or `多くのユーザーは` with measured numbers, commands, config paths, or direct observation. State uncertainty at most once per claim with its exact condition.
-- **Content-Driven Lists**: Do not pad lists or adjectives to three items by default (`A、B、そしてC`). Use the exact count the facts require.
-- **No Trailing Fake Analysis**: Do not append unearned significance clauses to facts (`〜し、全体の体験を向上させています`, `〜することで安定性を保証します`) unless you explain the actual mechanism.
+- **Lead with the point**: Start sections with the concrete configuration, problem, or decision rather than throat-clearing preambles.
+- **Keep one thread per paragraph**: Separate distinct ideas ("what the setting is", "why it behaves that way", "what trade-off remains") so the reader can breathe, especially on narrow screens.
+- **Ground claims in specifics**: Prefer exact versions, paths, measurements, and observed behaviour over vague attributions (`〜と言われている`, `多くの〜`) or empty adjectives (`シームレス`, `革新的`).
+- **Stop when the facts end**: Close on the last concrete detail or open trade-off instead of wrapping up with stock reader greetings (`参考になれば幸いです`).
 
-## 3. Two-Pass Surgical Audit Protocol
+## 3. Light-Touch Review Pass
 
-Do not polish while drafting. Run a dedicated audit pass after the draft is written:
+After drafting for accuracy and flow, read the text once as a fresh reader and ask:
 
-1. **Pass 1 — Scan & Quote**: Quote every hit and name its pattern:
-   - `Not-X-but-Y` / negative parallelism
-   - Rule-of-three padding
-   - Significance inflation (`重要な役割`, `大きな影響` without evidence)
-   - Vague attribution (`〜と言われている`, unnamed `多くの〜`)
-   - Trailing fake analysis (`〜を実現している` tacked onto a plain fact)
-   - Hedge stacking (`〜かもしれない。〜の傾向がある`)
-   - Throat-clearing opener, meta commentary, or summary closer
-   - Three or more consecutive sentences of similar length
-   - Decoration overuse (`—`, >2 bolds per section, bold-prefixed bullets)
-2. **Pass 2 — Rewrite, Cut 10%, Re-Scan**:
-   - Fix only the quoted hits. Do not invent or pad new facts during a rewrite.
-   - After the draft already reads clean, look for **10% more** redundant framing or filler to cut.
-   - Run a second quick scan (`slop-gate` rule: one pass always leaves residue).
+1. **Is every claim earned?** Delete or soften anything not backed by actual observation or direct experience.
+2. **Are any phrases doing fake work?** Cut filler openers, unearned significance claims, or repetitive padding that add words without adding meaning.
+3. **Does the rhythm breathe?** Break up walls of text or overly dense configuration dumps so cause and reason stay easy to follow.
 
-## 4. Anti-Overcorrection Rules (Genre Gate)
-
-- Keep technical and setup notes plain. Never inject fake candour, slang, jokes, or forced sentence fragments to "sound human".
-- **Surgical edits only**: Leaving one minor marker is better than flattening an accurate, clear sentence.
-- When the same rule is broken repeatedly, rewrite it into a measurable constraint (e.g., "target 35–65 chars", "max 2 bolds per section") rather than an adjective ("write concisely").
+Leave good, natural sentences untouched. Surgical restraint beats mechanical rewriting.
