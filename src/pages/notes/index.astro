@@ -3,10 +3,12 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TagFilter from '../../components/TagFilter.astro';
 import { formatDate } from '../../utils/format';
+import { pairEntries } from '../../utils/i18n';
 
-const entries = (await getCollection('notes', ({ data }) => !data.draft))
+const rawEntries = (await getCollection('notes', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const allTags = entries.flatMap((e) => e.data.tags);
+const entries = pairEntries(rawEntries);
+const allTags = entries.flatMap((e) => e.primary.data.tags);
 ---
 
 <BaseLayout title="Notes" description="個人の思考とエッセイ。">
@@ -31,14 +33,36 @@ const allTags = entries.flatMap((e) => e.data.tags);
     </p>
   ) : (
     <div class="list-stack">
-      {entries.map((entry) => (
-        <a href={`/notes/${entry.id}/`} class="box" data-tags={entry.data.tags.join(',')}>
+      {entries.map((item) => (
+        <a href={`/notes/${item.slug}/`} class="box" data-tags={item.primary.data.tags.join(',')}>
           <div class="meta-row">
-            <time>{formatDate(entry.data.date)}</time>
-            <span>[{entry.data.lang.toUpperCase()}]</span>
+            <time>{formatDate(item.primary.data.date)}</time>
+            {item.langs.map((l) => (
+              <span>[{l.toUpperCase()}]</span>
+            ))}
           </div>
-          <h2>{entry.data.title}</h2>
-          {entry.data.description && <p>{entry.data.description}</p>}
+          <h2>
+            {item.en ? (
+              <>
+                <span class="lang-ja">{item.primary.data.title}</span>
+                <span class="lang-en">{item.en.data.title}</span>
+              </>
+            ) : (
+              item.primary.data.title
+            )}
+          </h2>
+          {(item.primary.data.description || item.en?.data.description) && (
+            <p>
+              {item.en ? (
+                <>
+                  <span class="lang-ja">{item.primary.data.description}</span>
+                  <span class="lang-en">{item.en.data.description || item.primary.data.description}</span>
+                </>
+              ) : (
+                item.primary.data.description
+              )}
+            </p>
+          )}
         </a>
       ))}
     </div>

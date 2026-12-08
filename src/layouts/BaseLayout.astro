@@ -1,16 +1,16 @@
 ---
 interface Props {
   title: string;
+  enTitle?: string;
   description?: string;
   ogType?: 'website' | 'article';
-  alternate?: { lang: 'ja' | 'en'; href: string };
 }
 
 const {
   title,
+  enTitle,
   description = 'y0sh.net — personal base station.',
   ogType = 'website',
-  alternate,
 } = Astro.props;
 const nav = [
   { href: '/projects/', label: 'Projects' },
@@ -18,23 +18,27 @@ const nav = [
   { href: '/notes/', label: 'Notes' },
 ];
 const path = Astro.url.pathname;
-const pageTitle = title === 'Index' ? 'y0sh.net' : `${title} — y0sh.net`;
+const formatPageTitle = (t: string) => (t === 'Index' ? 'y0sh.net' : `${t} — y0sh.net`);
+const pageTitle = formatPageTitle(title);
+const enPageTitle = enTitle ? formatPageTitle(enTitle) : pageTitle;
 const siteOrigin = Astro.site ?? new URL('https://y0sh.net');
 const canonicalUrl = new URL(path, siteOrigin).toString();
 const ogImageUrl = new URL('/og.png', siteOrigin).toString();
-const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() : undefined;
 ---
 
 <!doctype html>
-<html lang="ja" data-theme="dark" data-lang="ja">
+<html
+  lang="ja"
+  data-theme="dark"
+  data-lang="ja"
+  data-title-ja={pageTitle}
+  data-title-en={enPageTitle}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
-    {alternate && alternateUrl && (
-      <link rel="alternate" hreflang={alternate.lang} href={alternateUrl} />
-    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="y0sh.net" />
@@ -156,11 +160,19 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
       });
 
       // UI language toggle
+      const applyPageTitle = (lang: string) => {
+        const root = document.documentElement;
+        const nextTitle = lang === 'en' ? root.dataset.titleEn : root.dataset.titleJa;
+        if (nextTitle) document.title = nextTitle;
+      };
+      applyPageTitle(document.documentElement.dataset.lang || 'ja');
+
       const langBtn = document.getElementById('lang-toggle');
       langBtn?.addEventListener('click', () => {
         const root = document.documentElement;
         const next = root.dataset.lang === 'en' ? 'ja' : 'en';
         root.dataset.lang = next;
+        applyPageTitle(next);
         try {
           localStorage.setItem('y0sh-lang', next);
         } catch {}
@@ -175,7 +187,10 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
       // Search dialog
       interface SearchItem {
         title: string;
+        enTitle?: string;
         description: string;
+        enDescription?: string;
+        langs?: string[];
         collection: string;
         url: string;
         tags: string[];
@@ -217,8 +232,9 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
           resultsEl.innerHTML = '<p class="search-hint mono">Type to search published entries.</p>';
           return;
         }
+        const isEn = document.documentElement.dataset.lang === 'en';
         const matched = items.filter((item) => {
-          const hay = `${item.title} ${item.description} ${item.collection} ${item.tags.join(' ')}`.toLowerCase();
+          const hay = `${item.title} ${item.enTitle ?? ''} ${item.description} ${item.enDescription ?? ''} ${item.collection} ${item.tags.join(' ')}`.toLowerCase();
           return hay.includes(q);
         });
         if (matched.length === 0) {
@@ -227,18 +243,22 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
         }
         resultsEl.innerHTML = matched
           .slice(0, 12)
-          .map(
-            (item) => `
+          .map((item) => {
+            const displayTitle = isEn && item.enTitle ? item.enTitle : item.title;
+            const displayDesc = isEn && item.enDescription ? item.enDescription : item.description;
+            const langBadges = (item.langs ?? ['ja']).map((l) => `<span>[${escapeHtml(l.toUpperCase())}]</span>`).join('');
+            return `
             <a class="search-item" href="${escapeHtml(item.url)}">
               <div class="search-item-meta mono">
                 <span>${escapeHtml(item.collection)}</span>
+                ${langBadges}
                 <span>${escapeHtml(item.date)}</span>
               </div>
-              <div class="search-item-title">${escapeHtml(item.title)}</div>
-              ${item.description ? `<div class="search-item-desc">${escapeHtml(item.description)}</div>` : ''}
+              <div class="search-item-title">${escapeHtml(displayTitle)}</div>
+              ${displayDesc ? `<div class="search-item-desc">${escapeHtml(displayDesc)}</div>` : ''}
             </a>
-          `
-          )
+          `;
+          })
           .join('');
       }
 
@@ -872,7 +892,9 @@ const alternateUrl = alternate ? new URL(alternate.href, siteOrigin).toString() 
     margin: 0 0 1.35rem;
   }
 
-  .prose > p + p {
+  .prose > p + p,
+  .prose .article-body > p + p,
+  .prose .article-body > .lang-ja > p + p {
     text-indent: 1em;
   }
 

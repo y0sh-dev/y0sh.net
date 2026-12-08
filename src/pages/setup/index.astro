@@ -3,16 +3,18 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate } from '../../utils/format';
 import { dotfilesRepo, setupGroups, snapshotDate } from '../../data/setup';
+import { pairEntries } from '../../utils/i18n';
 
 const noteOrder = ['why-arch', 'audio-and-hardware', 'desktop-and-dotfiles'];
-const entries = (await getCollection('setup', ({ data }) => !data.draft)).sort((a, b) => {
-  const ai = noteOrder.indexOf(a.slug);
-  const bi = noteOrder.indexOf(b.slug);
+const rawEntries = (await getCollection('setup', ({ data }) => !data.draft)).sort((a, b) => {
+  const ai = noteOrder.indexOf(a.id);
+  const bi = noteOrder.indexOf(b.id);
   if (ai !== -1 && bi !== -1) return ai - bi;
   if (ai !== -1) return -1;
   if (bi !== -1) return 1;
   return a.data.date.valueOf() - b.data.date.valueOf();
 });
+const entries = pairEntries(rawEntries);
 ---
 
 <BaseLayout title="Setup" description="Arch Linux、Hyprland、Quickshell、Neovim、Dotfiles の構成記録。">
@@ -96,14 +98,36 @@ const entries = (await getCollection('setup', ({ data }) => !data.draft)).sort((
         </p>
       ) : (
         <div class="setup-list-stack">
-          {entries.map((entry) => (
-            <a href={`/setup/${entry.id}/`} class="box">
+          {entries.map((item) => (
+            <a href={`/setup/${item.slug}/`} class="box">
               <div class="meta-row">
-                <time>{formatDate(entry.data.date)}</time>
-                <span>[{entry.data.lang.toUpperCase()}]</span>
+                <time>{formatDate(item.primary.data.date)}</time>
+                {item.langs.map((l) => (
+                  <span>[{l.toUpperCase()}]</span>
+                ))}
               </div>
-              <h2>{entry.data.title}</h2>
-              {entry.data.description && <p>{entry.data.description}</p>}
+              <h2>
+                {item.en ? (
+                  <>
+                    <span class="lang-ja">{item.primary.data.title}</span>
+                    <span class="lang-en">{item.en.data.title}</span>
+                  </>
+                ) : (
+                  item.primary.data.title
+                )}
+              </h2>
+              {(item.primary.data.description || item.en?.data.description) && (
+                <p>
+                  {item.en ? (
+                    <>
+                      <span class="lang-ja">{item.primary.data.description}</span>
+                      <span class="lang-en">{item.en.data.description || item.primary.data.description}</span>
+                    </>
+                  ) : (
+                    item.primary.data.description
+                  )}
+                </p>
+              )}
             </a>
           ))}
         </div>

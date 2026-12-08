@@ -1,10 +1,4 @@
-export interface AlternateLink {
-  lang: 'ja' | 'en';
-  href: string;
-  label: string;
-}
-
-interface EntryLike {
+export interface EntryLike {
   id: string;
   data: {
     lang: 'ja' | 'en';
@@ -12,25 +6,38 @@ interface EntryLike {
   };
 }
 
-export function findAlternate<T extends EntryLike>(
-  entries: T[],
-  current: T,
-  collection: string
-): AlternateLink | undefined {
-  const key = current.data.translationKey;
-  if (!key) return undefined;
+export interface PairedEntry<T extends EntryLike> {
+  slug: string;
+  primary: T;
+  en?: T;
+  langs: ('ja' | 'en')[];
+}
 
-  const match = entries.find(
-    (item) =>
-      item.id !== current.id &&
-      item.data.translationKey === key &&
-      item.data.lang !== current.data.lang
-  );
-  if (!match) return undefined;
+export function isEnglishVariant(entry: EntryLike): boolean {
+  return entry.id.startsWith('en/');
+}
 
-  return {
-    lang: match.data.lang,
-    href: `/${collection}/${match.id}/`,
-    label: match.data.lang.toUpperCase(),
-  };
+/**
+ * Pair primary (non-`en/`) entries with their `en/` counterparts so each article
+ * resolves to a single URL and switches language via the `ja / en` UI toggle.
+ */
+export function pairEntries<T extends EntryLike>(entries: T[]): PairedEntry<T>[] {
+  const primaries = entries.filter((entry) => !isEnglishVariant(entry));
+  const enEntries = entries.filter((entry) => isEnglishVariant(entry));
+
+  return primaries.map((primary) => {
+    const en = enEntries.find(
+      (item) =>
+        item.id === `en/${primary.id}` ||
+        (primary.data.translationKey !== undefined &&
+          item.data.translationKey === primary.data.translationKey)
+    );
+    const langs: ('ja' | 'en')[] = en ? ['ja', 'en'] : ['ja'];
+    return {
+      slug: primary.id,
+      primary,
+      en,
+      langs,
+    };
+  });
 }

@@ -5,6 +5,7 @@ updated: 2026-12-06
 description: "hyprlua による Hyprland の Lua 構成、Quickshell への移行と独自 MPRIS IPC、および端末・エディタ・yadm の構成。"
 tags: ["hyprland", "quickshell", "neovim", "kitty", "dotfiles", "setup"]
 lang: "ja"
+translationKey: "desktop-and-dotfiles"
 draft: false
 ---
 

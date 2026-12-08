@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { formatDate } from '../utils/format';
+import { pairEntries } from '../utils/i18n';
 
 export const GET: APIRoute = async () => {
   const collections = ['projects', 'worklogs', 'notes', 'setup'] as const;
@@ -9,14 +10,17 @@ export const GET: APIRoute = async () => {
     await Promise.all(
       collections.map(async (col) => {
         const list = await getCollection(col, ({ data }) => !data.draft);
-        return list.map((entry) => ({
-          title: entry.data.title,
-          description: entry.data.description,
+        return pairEntries(list).map((item) => ({
+          title: item.primary.data.title,
+          enTitle: item.en?.data.title,
+          description: item.primary.data.description,
+          enDescription: item.en?.data.description,
+          langs: item.langs,
           collection: col,
-          url: `/${col}/${entry.id}/`,
-          tags: entry.data.tags,
-          date: formatDate(entry.data.date),
-          ts: entry.data.date.valueOf(),
+          url: `/${col}/${item.slug}/`,
+          tags: item.primary.data.tags,
+          date: formatDate(item.primary.data.date),
+          ts: item.primary.data.date.valueOf(),
         }));
       })
     )

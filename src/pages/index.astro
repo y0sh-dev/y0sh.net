@@ -2,21 +2,27 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { formatDate } from '../utils/format';
+import { pairEntries } from '../utils/i18n';
 
-const allProjects = (await getCollection('projects', ({ data }) => !data.draft))
-  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.valueOf() - a.data.date.valueOf());
-const pinnedProjects = allProjects.filter((p) => p.data.pinned || p.data.featured).slice(0, 3);
+const allProjects = pairEntries(
+  (await getCollection('projects', ({ data }) => !data.draft))
+    .sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.valueOf() - a.data.date.valueOf())
+);
+const pinnedProjects = allProjects.filter((p) => p.primary.data.pinned || p.primary.data.featured).slice(0, 3);
 const topProjects = pinnedProjects.length > 0 ? pinnedProjects : allProjects.slice(0, 3);
 
-const allWorklogs = (await getCollection('worklogs', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const featuredLog = allWorklogs.find((w) => w.data.featured);
-const recentLogs = allWorklogs.filter((w) => w.id !== featuredLog?.id);
+const allWorklogs = pairEntries(
+  (await getCollection('worklogs', ({ data }) => !data.draft))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+);
+const featuredLog = allWorklogs.find((w) => w.primary.data.featured);
+const recentLogs = allWorklogs.filter((w) => w.slug !== featuredLog?.slug);
 const topWorklogs = featuredLog ? [featuredLog, ...recentLogs].slice(0, 4) : allWorklogs.slice(0, 4);
 
-const topNotes = (await getCollection('notes', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
+const topNotes = pairEntries(
+  (await getCollection('notes', ({ data }) => !data.draft))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+).slice(0, 3);
 
 const fmt = formatDate;
 ---
@@ -106,19 +112,42 @@ const fmt = formatDate;
       </div>
     ) : (
       <div class="bento-projects">
-        {topProjects.map((entry, idx) => (
+        {topProjects.map((item, idx) => (
           <a
-            href={`/projects/${entry.id}/`}
+            href={`/projects/${item.slug}/`}
             class:list={['box', 'project-card', idx === 0 && 'bento-lead']}
           >
             <div class="meta-row">
-              <span class:list={['status-dot', `status-${entry.data.status}`]}>
-                {entry.data.status}
+              <span class:list={['status-dot', `status-${item.primary.data.status}`]}>
+                {item.primary.data.status}
               </span>
-              {entry.data.language && <span>{entry.data.language}</span>}
+              {item.langs.map((l) => (
+                <span>[{l.toUpperCase()}]</span>
+              ))}
+              {item.primary.data.language && <span>{item.primary.data.language}</span>}
             </div>
-            <h3>{entry.data.title}</h3>
-            {entry.data.description && <p>{entry.data.description}</p>}
+            <h3>
+              {item.en ? (
+                <>
+                  <span class="lang-ja">{item.primary.data.title}</span>
+                  <span class="lang-en">{item.en.data.title}</span>
+                </>
+              ) : (
+                item.primary.data.title
+              )}
+            </h3>
+            {(item.primary.data.description || item.en?.data.description) && (
+              <p>
+                {item.en ? (
+                  <>
+                    <span class="lang-ja">{item.primary.data.description}</span>
+                    <span class="lang-en">{item.en.data.description || item.primary.data.description}</span>
+                  </>
+                ) : (
+                  item.primary.data.description
+                )}
+              </p>
+            )}
           </a>
         ))}
       </div>
@@ -144,15 +173,37 @@ const fmt = formatDate;
       </div>
     ) : (
       <div class="grid-worklogs">
-        {topWorklogs.map((entry) => (
-          <a href={`/worklogs/${entry.id}/`} class="box worklog-card">
+        {topWorklogs.map((item) => (
+          <a href={`/worklogs/${item.slug}/`} class="box worklog-card">
             <div class="meta-row">
-              <time>{fmt(entry.data.date)}</time>
-              <span>[{entry.data.lang.toUpperCase()}]</span>
-              {entry.data.featured && <span class="badge-featured">featured</span>}
+              <time>{fmt(item.primary.data.date)}</time>
+              {item.langs.map((l) => (
+                <span>[{l.toUpperCase()}]</span>
+              ))}
+              {item.primary.data.featured && <span class="badge-featured">featured</span>}
             </div>
-            <h3>{entry.data.title}</h3>
-            {entry.data.description && <p>{entry.data.description}</p>}
+            <h3>
+              {item.en ? (
+                <>
+                  <span class="lang-ja">{item.primary.data.title}</span>
+                  <span class="lang-en">{item.en.data.title}</span>
+                </>
+              ) : (
+                item.primary.data.title
+              )}
+            </h3>
+            {(item.primary.data.description || item.en?.data.description) && (
+              <p>
+                {item.en ? (
+                  <>
+                    <span class="lang-ja">{item.primary.data.description}</span>
+                    <span class="lang-en">{item.en.data.description || item.primary.data.description}</span>
+                  </>
+                ) : (
+                  item.primary.data.description
+                )}
+              </p>
+            )}
           </a>
         ))}
       </div>
@@ -179,13 +230,35 @@ const fmt = formatDate;
       </div>
     ) : (
       <div class="stack-notes">
-        {topNotes.map((entry) => (
-          <a href={`/notes/${entry.id}/`} class="box note-card">
+        {topNotes.map((item) => (
+          <a href={`/notes/${item.slug}/`} class="box note-card">
             <div class="note-row">
-              <span class="note-title">{entry.data.title}</span>
-              <time class="mono">{fmt(entry.data.date)}</time>
+              <span class="note-title">
+                {item.en ? (
+                  <>
+                    <span class="lang-ja">{item.primary.data.title}</span>
+                    <span class="lang-en">{item.en.data.title}</span>
+                  </>
+                ) : (
+                  item.primary.data.title
+                )}
+              </span>
+              <time class="mono">
+                {item.langs.map((l) => `[${l.toUpperCase()}]`).join(' ')} {fmt(item.primary.data.date)}
+              </time>
             </div>
-            {entry.data.description && <p class="note-desc">{entry.data.description}</p>}
+            {(item.primary.data.description || item.en?.data.description) && (
+              <p class="note-desc">
+                {item.en ? (
+                  <>
+                    <span class="lang-ja">{item.primary.data.description}</span>
+                    <span class="lang-en">{item.en.data.description || item.primary.data.description}</span>
+                  </>
+                ) : (
+                  item.primary.data.description
+                )}
+              </p>
+            )}
           </a>
         ))}
       </div>
