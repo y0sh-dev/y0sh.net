@@ -5,6 +5,7 @@ updated: 2026-12-06
 description: "PipeWire のクロック・リサンプリング設計、EasyEffects 32 バンド EQ の数値意図、Zen 5 / RDNA 4 の低レイヤー選定理由。"
 tags: ["audio", "pipewire", "easyeffects", "hardware", "setup"]
 lang: "ja"
+translationKey: "audio-and-hardware"
 draft: false
 ---
 

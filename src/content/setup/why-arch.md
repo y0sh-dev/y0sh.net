@@ -5,6 +5,7 @@ updated: 2026-12-06
 description: "yadm + Hyprland + Quickshell + Neovim の土台として Arch Linux を選んでいる設計上の理由と、実機導入からの記録。"
 tags: ["arch", "linux", "setup"]
 lang: "ja"
+translationKey: "why-arch"
 draft: false
 ---
 
