@@ -2,33 +2,42 @@
 import { getCollection, render } from 'astro:content';
 import ArticleLayout from '../../components/ArticleLayout.astro';
 import { formatDate } from '../../utils/format';
-import { findAlternate } from '../../utils/i18n';
+import { pairEntries } from '../../utils/i18n';
 
 export async function getStaticPaths() {
   const entries = await getCollection('setup', ({ data }) => !data.draft);
-  return entries.map((entry) => ({
-    params: { slug: entry.id },
-    props: { entry, alternate: findAlternate(entries, entry, 'setup') },
+  return pairEntries(entries).map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
   }));
 }
 
-const { entry, alternate } = Astro.props;
-const { Content, headings } = await render(entry);
+const { item } = Astro.props;
+const { primary, en, langs } = item;
+const { Content, headings } = await render(primary);
+const enRendered = en ? await render(en) : undefined;
 ---
 
 <ArticleLayout
-  title={entry.data.title}
-  description={entry.data.description}
-  tags={entry.data.tags}
+  title={primary.data.title}
+  enTitle={en?.data.title}
+  description={primary.data.description}
+  enDescription={en?.data.description}
+  tags={primary.data.tags}
   headings={headings}
-  alternate={alternate}
+  enHeadings={enRendered?.headings}
+  hasEn={Boolean(en)}
   backHref="/setup/"
   backLabel="Setup"
 >
   <Fragment slot="meta">
-    <time>{formatDate(entry.data.date)}</time>
-    {entry.data.updated && <span>updated {formatDate(entry.data.updated)}</span>}
+    <time>{formatDate(primary.data.date)}</time>
+    {langs.map((l) => (
+      <span>[{l.toUpperCase()}]</span>
+    ))}
+    {primary.data.updated && <span>updated {formatDate(primary.data.updated)}</span>}
   </Fragment>
 
   <Content />
+  {enRendered && <enRendered.Content slot="en" />}
 </ArticleLayout>

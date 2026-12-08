@@ -2,10 +2,12 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TagFilter from '../../components/TagFilter.astro';
+import { pairEntries } from '../../utils/i18n';
 
-const entries = (await getCollection('projects', ({ data }) => !data.draft))
+const rawEntries = (await getCollection('projects', ({ data }) => !data.draft))
   .sort((a, b) => Number(b.data.pinned) - Number(a.data.pinned) || b.data.date.valueOf() - a.data.date.valueOf());
-const allTags = entries.flatMap((e) => e.data.tags);
+const entries = pairEntries(rawEntries);
+const allTags = entries.flatMap((e) => e.primary.data.tags);
 ---
 
 <BaseLayout title="Projects" description="自作ツールのショーケースと設計ドキュメント。">
@@ -30,14 +32,37 @@ const allTags = entries.flatMap((e) => e.data.tags);
     </p>
   ) : (
     <div class="list-stack">
-      {entries.map((entry) => (
-        <a href={`/projects/${entry.id}/`} class="box" data-tags={entry.data.tags.join(',')}>
+      {entries.map((item) => (
+        <a href={`/projects/${item.slug}/`} class="box" data-tags={item.primary.data.tags.join(',')}>
           <div class="meta-row">
-            <span class:list={['status-dot', `status-${entry.data.status}`]}>{entry.data.status}</span>
-            {entry.data.language && <span>{entry.data.language}</span>}
+            <span class:list={['status-dot', `status-${item.primary.data.status}`]}>{item.primary.data.status}</span>
+            {item.langs.map((l) => (
+              <span>[{l.toUpperCase()}]</span>
+            ))}
+            {item.primary.data.language && <span>{item.primary.data.language}</span>}
           </div>
-          <h2>{entry.data.title}</h2>
-          {entry.data.description && <p>{entry.data.description}</p>}
+          <h2>
+            {item.en ? (
+              <>
+                <span class="lang-ja">{item.primary.data.title}</span>
+                <span class="lang-en">{item.en.data.title}</span>
+              </>
+            ) : (
+              item.primary.data.title
+            )}
+          </h2>
+          {(item.primary.data.description || item.en?.data.description) && (
+            <p>
+              {item.en ? (
+                <>
+                  <span class="lang-ja">{item.primary.data.description}</span>
+                  <span class="lang-en">{item.en.data.description || item.primary.data.description}</span>
+                </>
+              ) : (
+                item.primary.data.description
+              )}
+            </p>
+          )}
         </a>
       ))}
     </div>
