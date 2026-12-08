@@ -5,6 +5,7 @@ updated: 2026-12-02
 description: "yosana について。なぜ仕組みを解き明かし、自分のための記録を残しているのか。"
 tags: ["about"]
 lang: "ja"
+translationKey: "about"
 draft: false
 ---
 
