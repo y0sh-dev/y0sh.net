@@ -888,6 +888,14 @@ const ogImageUrl = new URL('/og.png', siteOrigin).toString();
     color: var(--body-fg);
   }
 
+  .prose p {
+    margin: 0 0 1.35rem;
+  }
+
+  .prose > p + p {
+    text-indent: 1em;
+  }
+
   .prose ul,
   .prose ol {
     padding-left: 1.35rem;

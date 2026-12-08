@@ -5,8 +5,15 @@ import { formatDate } from '../../utils/format';
 import { dotfilesRepo, setupGroups, snapshotDate } from '../../data/setup';
 import { pairEntries } from '../../utils/i18n';
 
-const rawEntries = (await getCollection('setup', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const noteOrder = ['why-arch', 'audio-and-hardware', 'desktop-and-dotfiles'];
+const rawEntries = (await getCollection('setup', ({ data }) => !data.draft)).sort((a, b) => {
+  const ai = noteOrder.indexOf(a.id);
+  const bi = noteOrder.indexOf(b.id);
+  if (ai !== -1 && bi !== -1) return ai - bi;
+  if (ai !== -1) return -1;
+  if (bi !== -1) return 1;
+  return a.data.date.valueOf() - b.data.date.valueOf();
+});
 const entries = pairEntries(rawEntries);
 ---
 
