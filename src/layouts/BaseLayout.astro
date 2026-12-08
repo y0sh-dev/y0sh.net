@@ -892,7 +892,9 @@ const ogImageUrl = new URL('/og.png', siteOrigin).toString();
     margin: 0 0 1.35rem;
   }
 
-  .prose > p + p {
+  .prose > p + p,
+  .prose .article-body > p + p,
+  .prose .article-body > .lang-ja > p + p {
     text-indent: 1em;
   }
 
