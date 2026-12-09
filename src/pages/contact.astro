@@ -33,23 +33,40 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           type="text"
           maxlength="100"
           autocomplete="name"
-          placeholder="yosana"
+          placeholder="optional"
         />
       </div>
 
-      <div class="field">
-        <label for="contact-reply" class="field-label mono">
-          <span class="lang-ja">返信先（任意：メール・GitHub 等）</span>
-          <span class="lang-en">Reply-To (optional: email, GitHub, etc.)</span>
-        </label>
-        <input
-          id="contact-reply"
-          name="replyTo"
-          type="text"
-          maxlength="200"
-          autocomplete="email"
-          placeholder="optional"
-        />
+      <div class="reply-row">
+        <div class="field">
+          <label for="contact-platform" class="field-label mono">
+            <span class="lang-ja">返信先プラットフォーム（任意）</span>
+            <span class="lang-en">Reply Platform (optional)</span>
+          </label>
+          <select id="contact-platform" name="replyPlatform">
+            <option value="none">None (no reply)</option>
+            <option value="email">Email</option>
+            <option value="discord">Discord</option>
+            <option value="github">GitHub</option>
+            <option value="x">X (Twitter)</option>
+            <option value="other">Other (specify below)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="contact-reply" class="field-label mono">
+            <span class="lang-ja">返信先 ID / アドレス</span>
+            <span class="lang-en">Handle / Address</span>
+          </label>
+          <input
+            id="contact-reply"
+            name="replyTo"
+            type="text"
+            maxlength="200"
+            placeholder="select platform first"
+            disabled
+          />
+        </div>
       </div>
 
       <div class="field">
@@ -79,8 +96,31 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <script>
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const platformSelect = document.getElementById('contact-platform') as HTMLSelectElement | null;
+  const replyInput = document.getElementById('contact-reply') as HTMLInputElement | null;
   const submitBtn = document.getElementById('contact-submit') as HTMLButtonElement | null;
   const statusEl = document.getElementById('contact-status');
+
+  const placeholders: Record<string, string> = {
+    none: 'select platform first',
+    email: 'you@example.com',
+    discord: '@username',
+    github: '@username',
+    x: '@handle',
+    other: 'Platform name + ID / URL',
+  };
+
+  function syncReplyInput() {
+    if (!platformSelect || !replyInput) return;
+    const platform = platformSelect.value;
+    const isNone = platform === 'none';
+    replyInput.disabled = isNone;
+    if (isNone) replyInput.value = '';
+    replyInput.placeholder = placeholders[platform] ?? '';
+  }
+
+  platformSelect?.addEventListener('change', syncReplyInput);
+  syncReplyInput();
 
   function isEn(): boolean {
     return document.documentElement.dataset.lang === 'en';
@@ -97,20 +137,35 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (!form || !submitBtn) return;
 
     const data = new FormData(form);
-    const payload = {
-      name: String(data.get('name') ?? ''),
-      replyTo: String(data.get('replyTo') ?? ''),
-      message: String(data.get('message') ?? '').trim(),
-      website: String(data.get('website') ?? ''),
-    };
+    const replyPlatform = String(data.get('replyPlatform') ?? 'none');
+    const replyTo = String(data.get('replyTo') ?? '').trim();
+    const message = String(data.get('message') ?? '').trim();
 
-    if (!payload.message) {
+    if (replyPlatform !== 'none' && !replyTo) {
+      setStatus(
+        isEn()
+          ? 'Enter your handle/address or switch Reply Platform to None.'
+          : '返信先 ID / アドレスを入力するか、プラットフォームを None にしてください。',
+        'error'
+      );
+      return;
+    }
+
+    if (!message) {
       setStatus(
         isEn() ? 'Message cannot be empty.' : '本文を入力してください。',
         'error'
       );
       return;
     }
+
+    const payload = {
+      name: String(data.get('name') ?? ''),
+      replyPlatform,
+      replyTo,
+      message,
+      website: String(data.get('website') ?? ''),
+    };
 
     submitBtn.disabled = true;
     setStatus(isEn() ? 'Sending...' : '送信中...', 'idle');
@@ -132,6 +187,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       }
 
       form.reset();
+      syncReplyInput();
       setStatus(isEn() ? 'Sent.' : '送信しました。', 'ok');
     } catch {
       setStatus(
@@ -165,6 +221,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     opacity: 0;
   }
 
+  .reply-row {
+    display: grid;
+    grid-template-columns: minmax(12rem, 0.9fr) 1.4fr;
+    gap: 1rem;
+  }
+
   .field {
     display: flex;
     flex-direction: column;
@@ -178,6 +240,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   .field input,
+  .field select,
   .field textarea {
     width: 100%;
     box-sizing: border-box;
@@ -190,7 +253,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     font: inherit;
     font-size: 0.96rem;
     line-height: 1.6;
-    transition: border-color 0.16s ease;
+    transition: border-color 0.16s ease, opacity 0.16s ease;
+  }
+
+  .field input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   .field textarea {
@@ -204,6 +272,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
 
   .field input:focus,
+  .field select:focus,
   .field textarea:focus {
     outline: none;
     border-color: var(--muted);
@@ -252,6 +321,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   @media (max-width: 900px) {
     .contact-wrap {
       max-width: 100%;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .reply-row {
+      grid-template-columns: 1fr;
     }
   }
 </style>
