@@ -298,6 +298,9 @@ const ogImageUrl = new URL('/og.png', siteOrigin).toString();
 <style is:global>
   :root,
   html[data-theme="dark"] {
+    color-scheme: dark;
+    scrollbar-color: var(--muted) var(--bg);
+    scrollbar-width: thin;
     /* Matte warm charcoal & readable high-contrast off-white */
     --bg: #131211;
     --surface: #1d1c1a;
@@ -317,6 +320,7 @@ const ogImageUrl = new URL('/og.png', siteOrigin).toString();
   }
 
   html[data-theme="light"] {
+    color-scheme: light;
     /* Matte warm fine paper (#ee~ range) & elevated clean paper cards */
     --bg: #eeebe4;
     --surface: #f4f2ec;
@@ -739,6 +743,7 @@ const ogImageUrl = new URL('/og.png', siteOrigin).toString();
     background: transparent;
     border: none;
     color: var(--fg);
+    caret-color: var(--fg);
     font: inherit;
     font-size: 1rem;
     outline: none;
@@ -926,6 +931,11 @@ const ogImageUrl = new URL('/og.png', siteOrigin).toString();
     border-collapse: collapse;
     margin: 2rem 0;
     font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  time {
+    font-variant-numeric: tabular-nums;
   }
 
   .prose th,
@@ -1033,6 +1043,22 @@ const ogImageUrl = new URL('/og.png', siteOrigin).toString();
     .nav-right {
       width: 100%;
       justify-content: space-between;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .prose table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 </style>
