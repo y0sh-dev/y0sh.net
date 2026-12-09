@@ -55,7 +55,16 @@ const fmt = formatDate;
         </p>
       </div>
 
-      <div class="hero-jumps">
+      <!-- Mobile: chevron sits under the intro so jump cards start below the fold -->
+      <div class="fold-divider fold-divider-mobile">
+        <a class="fold-trigger" href="#jumps" aria-label="Scroll to Setup and About Me">
+          <svg width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1.5 1.5L7 6.5L12.5 1.5" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="hero-jumps" id="jumps">
         <a class="box jump-box" href="/setup/">
           <span class="jump-kicker mono">Environment</span>
           <strong class="jump-title">Setup Environment</strong>
@@ -390,6 +399,15 @@ const fmt = formatDate;
     transform: translateY(2px);
   }
 
+  /* Mobile-only chevron under the intro; desktop keeps the fold divider below */
+  .fold-divider-mobile {
+    display: none;
+  }
+
+  .hero-jumps {
+    scroll-margin-top: 5.5rem;
+  }
+
   .section-first {
     margin-top: 0;
     scroll-margin-top: 5.5rem;
@@ -496,6 +514,17 @@ const fmt = formatDate;
     }
     .hero-intro {
       max-width: 100%;
+    }
+    .fold-divider-mobile {
+      display: flex;
+      padding: 1.25rem 0 0;
+      margin-bottom: 0;
+    }
+    .first-view > .fold-divider {
+      display: none;
+    }
+    .hero-jumps {
+      margin-top: 2.25rem;
     }
     .fold-divider {
       margin: 2.5rem 0 2rem;
