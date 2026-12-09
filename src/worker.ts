@@ -9,10 +9,20 @@ export interface Env {
 
 interface ContactPayload {
   name?: unknown;
+  replyPlatform?: unknown;
   replyTo?: unknown;
   message?: unknown;
   website?: unknown;
 }
+
+const PLATFORM_LABELS: Record<string, string> = {
+  none: 'None',
+  email: 'Email',
+  discord: 'Discord',
+  github: 'GitHub',
+  x: 'X',
+  other: 'Other',
+};
 
 const RATE_LIMIT_WINDOW_SEC = 3600;
 const RATE_LIMIT_MAX_REQUESTS = 2;
@@ -106,9 +116,14 @@ export default {
       }
 
       const name = normalizeString(payload.name, 100);
+      const rawPlatform = normalizeString(payload.replyPlatform, 20).toLowerCase() || 'none';
+      const platform = rawPlatform in PLATFORM_LABELS ? rawPlatform : 'other';
       const replyTo = normalizeString(payload.replyTo, 200);
       const message = typeof payload.message === 'string' ? payload.message.trim() : '';
 
+      if (platform !== 'none' && replyTo.length === 0) {
+        return jsonResponse({ error: 'Reply handle or address is required for the selected platform.' }, 400);
+      }
       if (message.length === 0) {
         return jsonResponse({ error: 'Message is required.' }, 400);
       }
@@ -120,10 +135,15 @@ export default {
         return jsonResponse({ error: 'Contact endpoint is not configured yet.' }, 503);
       }
 
+      const replyLine =
+        platform === 'none' || !replyTo
+          ? '(none)'
+          : `[${PLATFORM_LABELS[platform]}] ${replyTo}`;
+
       const lines = [
         '**y0sh.net contact**',
         `Name: ${name || '(anonymous)'}`,
-        `Reply-To: ${replyTo || '(none)'}`,
+        `Reply-To: ${replyLine}`,
         '',
         message,
       ];
