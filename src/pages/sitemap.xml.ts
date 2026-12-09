@@ -13,7 +13,7 @@ function escapeXml(value: string): string {
 
 export const GET: APIRoute = async ({ site }) => {
   const origin = site ?? new URL('https://y0sh.net');
-  const staticPaths = ['/', '/projects/', '/worklogs/', '/notes/', '/setup/'];
+  const staticPaths = ['/', '/projects/', '/worklogs/', '/notes/', '/setup/', '/contact/'];
   const collections = ['projects', 'worklogs', 'notes', 'setup'] as const;
 
   const entryItems = (

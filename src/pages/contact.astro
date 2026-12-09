@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Contact" description="y0sh.net 内の連絡ページ。記事の誤記指摘や一言メモ向け。">
+  <header class="page-head">
+    <div class="kicker-wrap">
+      <span class="page-kicker mono">05 / contact</span>
+      <span class="taper-line" aria-hidden="true"></span>
+    </div>
+    <h1>Contact</h1>
+    <p class="lang-stack">
+      <span class="lang-ja">記事の誤記指摘や技術的なメモ向けの小さな送信窓口です。個別のサポートや返答の確約は行いません。</span>
+      <span class="lang-en">A lightweight drop box for typo reports or technical notes. Replies are best-effort, with no individual support.</span>
+    </p>
+  </header>
+
+  <div class="contact-wrap">
+    <form id="contact-form" class="contact-form" novalidate>
+      <div class="hp-field" aria-hidden="true">
+        <label for="contact-website">Website</label>
+        <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="contact-name" class="field-label mono">
+          <span class="lang-ja">名前（任意）</span>
+          <span class="lang-en">Name (optional)</span>
+        </label>
+        <input
+          id="contact-name"
+          name="name"
+          type="text"
+          maxlength="100"
+          autocomplete="name"
+          placeholder="yosana"
+        />
+      </div>
+
+      <div class="field">
+        <label for="contact-reply" class="field-label mono">
+          <span class="lang-ja">返信先（任意：メール・GitHub 等）</span>
+          <span class="lang-en">Reply-To (optional: email, GitHub, etc.)</span>
+        </label>
+        <input
+          id="contact-reply"
+          name="replyTo"
+          type="text"
+          maxlength="200"
+          autocomplete="email"
+          placeholder="optional"
+        />
+      </div>
+
+      <div class="field">
+        <label for="contact-message" class="field-label mono">
+          <span class="lang-ja">本文（必須・2000字以内）</span>
+          <span class="lang-en">Message (required, max 2000 chars)</span>
+        </label>
+        <textarea
+          id="contact-message"
+          name="message"
+          rows="6"
+          maxlength="2000"
+          required
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button id="contact-submit" type="submit" class="submit-btn mono">
+          <span class="lang-ja">送信する</span>
+          <span class="lang-en">Send message</span>
+        </button>
+        <p id="contact-status" class="form-status mono" aria-live="polite"></p>
+      </div>
+    </form>
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('contact-submit') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('contact-status');
+
+  function isEn(): boolean {
+    return document.documentElement.dataset.lang === 'en';
+  }
+
+  function setStatus(text: string, state: 'idle' | 'error' | 'ok') {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.dataset.state = state;
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form || !submitBtn) return;
+
+    const data = new FormData(form);
+    const payload = {
+      name: String(data.get('name') ?? ''),
+      replyTo: String(data.get('replyTo') ?? ''),
+      message: String(data.get('message') ?? '').trim(),
+      website: String(data.get('website') ?? ''),
+    };
+
+    if (!payload.message) {
+      setStatus(
+        isEn() ? 'Message cannot be empty.' : '本文を入力してください。',
+        'error'
+      );
+      return;
+    }
+
+    submitBtn.disabled = true;
+    setStatus(isEn() ? 'Sending...' : '送信中...', 'idle');
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setStatus(
+          body.error || (isEn() ? 'Failed to send.' : '送信に失敗しました。'),
+          'error'
+        );
+        return;
+      }
+
+      form.reset();
+      setStatus(isEn() ? 'Sent.' : '送信しました。', 'ok');
+    } catch {
+      setStatus(
+        isEn() ? 'Network error. Please try again later.' : '通信エラーが発生しました。',
+        'error'
+      );
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .contact-wrap {
+    max-width: 78%;
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    position: relative;
+  }
+
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .field-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--surface);
+    color: var(--fg);
+    caret-color: var(--fg);
+    border: 1px solid var(--box-highlight);
+    border-radius: var(--radius);
+    padding: 0.75rem 0.9rem;
+    font: inherit;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    transition: border-color 0.16s ease;
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 9rem;
+  }
+
+  .field input::placeholder {
+    color: var(--muted);
+    opacity: 0.55;
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--muted);
+  }
+
+  .form-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    margin-top: 0.25rem;
+  }
+
+  .submit-btn {
+    background: var(--surface);
+    color: var(--fg);
+    border: 1px solid var(--box-highlight);
+    border-radius: var(--radius);
+    padding: 0.65rem 1.25rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+
+  .submit-btn:hover:not(:disabled) {
+    border-color: var(--muted);
+    transform: translateY(-1px);
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .form-status {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .form-status[data-state="ok"] {
+    color: var(--fg);
+  }
+
+  @media (max-width: 900px) {
+    .contact-wrap {
+      max-width: 100%;
+    }
+  }
+</style>

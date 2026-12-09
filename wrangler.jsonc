@@ -1,9 +1,11 @@
 {
-  // Cloudflare Workers (Static Assets). 静的サイトなので Worker コードはなし。
-  // サーバー処理が要るページが出たら @astrojs/cloudflare を足す。
+  // Cloudflare Workers + Static Assets.
+  // Serves ./dist statically via ASSETS and handles POST /api/contact in src/worker.ts.
   "name": "y0sh-net",
+  "main": "./src/worker.ts",
   "compatibility_date": "2026-11-26",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS"
   }
 }
