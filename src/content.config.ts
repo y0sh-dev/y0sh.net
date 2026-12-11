@@ -32,7 +32,6 @@ const worklogs = defineCollection({
     ...base,
     featured: z.boolean().default(false),
     environment: z.string().default(''),
-    repo: z.string().default(''),
   }),
 });
 

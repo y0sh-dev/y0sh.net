@@ -38,22 +38,6 @@ const enRendered = en ? await render(en) : undefined;
     {primary.data.environment && <span>{primary.data.environment}</span>}
   </Fragment>
 
-  <Fragment slot="submeta">
-    {primary.data.repo && (
-      <p class="mono" style="font-size: 0.85rem; margin-top: 0.75rem; color: var(--muted);">
-        Repository:{' '}
-        <a
-          href={primary.data.repo}
-          target="_blank"
-          rel="noopener noreferrer"
-          style="color: var(--fg); text-decoration: underline; text-underline-offset: 3px;"
-        >
-          {primary.data.repo.replace(/^https?:\/\//, '')}
-        </a>
-      </p>
-    )}
-  </Fragment>
-
   <Content />
   {enRendered && <enRendered.Content slot="en" />}
 </ArticleLayout>
