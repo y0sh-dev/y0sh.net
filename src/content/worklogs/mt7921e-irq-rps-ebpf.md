@@ -6,6 +6,7 @@ description: "Arch Linux (7.2.14-zen) 上の mt7921e で IRQ・RPS・RFS・Flow 
 tags: ["linux", "network", "ebpf", "bpftrace", "mt7921e", "worklog"]
 lang: "ja"
 environment: "Linux 7.2.14-zen1-1-zen / Ryzen 7 9700X / mt7921e"
+repo: "https://github.com/y0sh-dev/linux-rx-rps-bench"
 featured: true
 draft: false
 ---
