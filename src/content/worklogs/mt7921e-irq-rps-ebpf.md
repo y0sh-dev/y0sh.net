@@ -1,7 +1,7 @@
 ---
 title: "mt7921e (wlan0) の IRQ / RPS / RFS / Flow-Limit を bpftrace で実測した記録"
 date: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-12
 description: "Arch Linux (7.2.14-zen) 上の mt7921e で IRQ・RPS・RFS・Flow Limit の RX スタック内レイテンシと落とし穴を bpftrace で検証したログ。"
 tags: ["linux", "network", "ebpf", "bpftrace", "mt7921e", "worklog"]
 lang: "ja"
@@ -12,12 +12,12 @@ draft: false
 
 Wi-Fi 受信時のカーネル RX スタック内レイテンシを詰めるため、以前から入れていたネットワーク調整（IRQ 固定、RPS、RFS、Flow Limit）が意図どおりに動いているかを `bpftrace` で切り分けました。
 
-結果として、良かれと思って有効にしていた RFS が RPS を静かに上書きしていた点や、`bpftrace` 側の集計粒度によって差が隠れていた点が見つかったため、環境・手順・実測値・計測の限界をそのまま残します。
+結果として、良かれと思って有効にしていた RFS が RPS を静かに上書きしていた点や、`bpftrace` 側の集計粒度によって差が隠れていた点が見つかりました。検証スクリプト、生ログ、整理後の参考設定一式は [y0sh-dev/linux-rx-rps-bench](https://github.com/y0sh-dev/linux-rx-rps-bench) に公開しています。
 
 ## 検証環境と前提
 
 - **OS / カーネル**: Arch Linux / `Linux 7.2.14-zen1-1-zen`
-- **CPU**: AMD Ryzen 7 9700X（論理 CPU `0-15`）
+- **CPU**: AMD Ryzen 7 9700X（論理 CPU `0-15`、単一 CCD）
 - **対象 NIC**: `mt7921e`（`wlan0`、単一 RX キュー `rx-0`、PCI-MSI IRQ 1 本、`irqbalance` 非稼働）
 - **計測ツール**: `bpftrace v0.27.1`、`iperf3`（公開 iperf3 サーバ対向、`30s`）
 
@@ -27,7 +27,7 @@ Wi-Fi 受信時のカーネル RX スタック内レイテンシを詰めるた�
 
 ### 比較した 4 グループ
 
-すべての実験グループで `wlan0` 側の `rps_flow_cnt=0` および `net.core.rps_sock_flow_entries=0` を明示し、RFS を無効化した状態で条件を切り替えました。
+すべての実験グループで `wlan0` 側の `rps_flow_cnt=0` および `net.core.rps_sock_flow_entries=0` を明示し、RFS を無効化した状態で条件を切り替えました。RPS の指定先（`0030`＝CPU 4–5）は、単一 CCD の Ryzen 7 9700X 上で SMT の兄弟スレッド（CPU 12–13）を避けて物理コアへ当てる設定です。
 
 | グループ | IRQ 親和性 | RPS マスク | RFS | Flow Limit | `netdev_max_backlog` |
 |---|---|---|---|---|---|
@@ -36,34 +36,44 @@ Wi-Fi 受信時のカーネル RX スタック内レイテンシを詰めるた�
 | `G3` (IRQ + RPS) | `2-3` | `0030`（CPU 4–5） | 無効 | `0`（無効） | `1000` |
 | `G4` (Full) | `2-3` | `0030`（CPU 4–5） | 無効 | `0030`（CPU 4–5） | `256`（掃引時 `64/32/16/8`） |
 
-### 計測区間
+### 計測の自動化と区間
 
-自作の `bpftrace` スクリプトで測っているのは NIC への物理到着時刻ではなく、**post-GRO の `netif_receive_skb`（`netif_receive_skb_entry` / `list_entry` 含む）を起点としたカーネル RX スタック内の 2 区間** です。
+手動実行による順序やタイミングの偏りを減らすため、グループ切替・`bpftrace` プローブ待機・`iperf3` 実行・終了・復元までを自動化したスクリプト（`run_bench.sh`）で、正順（`r1`: G1 → G2 → G3 → G4）と逆順（`r2`: G4 → G3 → G2 → G1）の 2 ラウンドを計測しました。
+
+`rx_irq_flow_latency.bt` で測っているのは NIC への物理到着時刻ではなく、**post-GRO の `netif_receive_skb`（`netif_receive_skb_entry` / `list_entry` 含む）を起点としたカーネル RX スタック内の 2 区間** です。
 
 ```text
-netif_receive_skb (post-GRO) ──▶ tcp_queue_rcv / udp_queue_rcv_one_skb  (ソケットキュー投入遅延)
-                             └─▶ sock:sk_data_ready                     (読み出し可能通知までの遅延)
+netif_receive_skb (post-GRO) ──▶ tcp_queue_rcv / udp_queue_rcv_one_skb  (ソケット投入遅延)
+                             └─▶ sock:sk_data_ready                     (読み出し通知までの遅延)
 ```
 
-あわせて `wlan0` トラフィック処理中の `NET_RX_SOFTIRQ` 実行回数・CPU 分布、`ksoftirqd` スレッドのコンテキストスイッチ回数、`kfree_skb`（理由 `CPU_BACKLOG`）によるバックログドロップ数を記録しました。遅延ヒストグラムは 1 us 刻みの線形バケット（`lhist(..., 0, 64, 1)`）を使用しています。
+あわせて `ksoftirqd` のコンテキストスイッチ回数と、`kfree_skb`（理由 `CPU_BACKLOG`）によるバックログドロップ数を記録しました。遅延ヒストグラムは 1 us 刻みの線形バケット（`lhist(..., 0, 64, 1)`）を使用しています。
 
 ## 検証結果
 
-### 1. 4 グループ比較（`iperf3` `30s` / `8` ストリーム）
+### 1. 正順・逆順の 4 グループ比較（`iperf3` `30s` / `8` ストリーム）
 
-| 指標 | `G1` (Baseline) | `G2` (IRQ 2-3) | `G3` (IRQ+RPS 4-5) | `G4` (Full, backlog=256) |
-|---|---|---|---|---|
-| 観測パケット数（post-GRO） | `241,387` | `242,396` | `243,585` | `244,604` |
-| `netif_receive_skb` 実行 CPU | CPU 0–15 | CPU 0–15 | CPU 4, 5 のみ | CPU 4, 5 のみ |
-| `wlan0` 向け `NET_RX_SOFTIRQ` | `0` | `0` | `103,554` (CPU 4, 5) | `106,224` (CPU 4, 5) |
-| ソケット投入遅延 (p50/p95/p99/p99.9) | `<= 4 / 9 / 13 / 21 us` | `<= 4 / 9 / 13 / 21 us` | `<= 1 / 1 / 5 / 8 us` | `<= 1 / 2 / 5 / 8 us` |
-| `sk_data_ready` 遅延 (p50/p95/p99/p99.9) | `<= 4 / 9 / 14 / 22 us` | `<= 4 / 9 / 14 / 22 us` | `<= 1 / 2 / 6 / 9 us` | `<= 1 / 2 / 6 / 9 us` |
-| `ksoftirqd` 切替回数（合計） | `17,556` | `24,592` | `27,518` | `28,648` |
-| `CPU_BACKLOG` ドロップ数 | `0` | `0` | `0` | `0` |
+#### Round 1（`r1`: G1 → G2 → G3 → G4）
 
-- `G1` と `G2` は遅延分布がほぼ一致しました。`irqbalance` が非稼働のため、`mt7921e` の PCI-MSI IRQ は `smp_affinity_list` を `0-15` にしても `2-3` にしても `effective_affinity_list` が単一コア（CPU 3）に張り付いていたためです。
-- RFS を切った Pure RPS（`G3`）では、post-GRO からソケットキュー投入／`sk_data_ready` までの p99.9 が `21–22 us` から `8–9 us`（p95 は `9 us` から `1–2 us`）へ短縮しました。
-- 一方で、RPS により CPU 4–5 へ SoftIRQ をオフロードするとそちらでも `ksoftirqd` が起きるため、コンテキストスイッチの総数は減らず、むしろ `17,556`（`G1`）から `27,518`（`G3`）へ増えています。
+| グループ | 観測パケット数 | `CPU_BACKLOG` ドロップ | ソケット投入遅延 (p50/p95/p99/p99.9) | `sk_data_ready` 遅延 (p50/p95/p99/p99.9) | `ksoftirqd` 切替回数 |
+|---|---|---|---|---|---|
+| `G1` | `246,669` | `0` | `<= 4 / 9 / 13 / 21 us` | `<= 4 / 9 / 14 / 22 us` | `13,580` |
+| `G2` | `247,886` | `0` | `<= 4 / 9 / 13 / 21 us` | `<= 4 / 9 / 14 / 22 us` | `13,048` |
+| `G3` | `247,124` | `0` | `<= 1 / 1 / 3 / 7 us` | `<= 1 / 2 / 4 / 8 us` | `27,252` |
+| `G4` | `247,027` | `0` | `<= 1 / 1 / 3 / 6 us` | `<= 1 / 2 / 4 / 8 us` | `36,790` |
+
+#### Round 2（`r2`: G4 → G3 → G2 → G1）
+
+| グループ | 観測パケット数 | `CPU_BACKLOG` ドロップ | ソケット投入遅延 (p50/p95/p99/p99.9) | `sk_data_ready` 遅延 (p50/p95/p99/p99.9) | `ksoftirqd` 切替回数 |
+|---|---|---|---|---|---|
+| `G1` | `247,059` | `0` | `<= 4 / 9 / 13 / 20 us` | `<= 4 / 9 / 14 / 21 us` | `12,416` |
+| `G2` | `246,984` | `0` | `<= 4 / 8 / 13 / 20 us` | `<= 4 / 9 / 14 / 21 us` | `13,330` |
+| `G3` | `246,866` | `0` | `<= 1 / 1 / 3 / 7 us` | `<= 1 / 2 / 4 / 8 us` | `26,052` |
+| `G4` | `247,001` | `0` | `<= 1 / 1 / 4 / 7 us` | `<= 1 / 2 / 5 / 8 us` | `31,964` |
+
+- `G1` と `G2` は `r1` / `r2` ともにほぼ一致しました。`irqbalance` が非稼働のため、`mt7921e` の PCI-MSI IRQ は `smp_affinity_list` を `0-15` にしても `2-3` にしても `effective_affinity_list` が単一コア（CPU 3）に張り付いていたためです。
+- RFS を切った Pure RPS（`G3`）では、post-GRO からソケット投入／`sk_data_ready` までの p99.9 が `20–22 us` から `7–8 us` へ約 3 倍短縮しました（p95 も `8–9 us` から `1–2 us`）。
+- 一方で、RPS により CPU 4–5 へ SoftIRQ をオフロードするとそちらでも `ksoftirqd` が起きるため、コンテキストスイッチの総数は `12,416–13,580`（`G1`/`G2`）から `26,052–27,252`（`G3`）、`31,964–36,790`（`G4`）へ増えています。
 
 ### 2. Flow Limit と `netdev_max_backlog` の掃引（`G4`, `30s` / `4` ストリーム）
 
@@ -80,7 +90,7 @@ netif_receive_skb (post-GRO) ──▶ tcp_queue_rcv / udp_queue_rcv_one_skb  (�
 
 1. **RFS が RPS（`rps_cpus=0030`）を静かに上書きしていた**
    - 従来の設定では `/sys/class/net/wlan0/queues/rx-0/rps_cpus` に `0030` を書きつつ、`rx-0/rps_flow_cnt=8192` と `net.core.rps_sock_flow_entries=32768` を併用していました。Linux カーネルの `get_rps_cpu()` は RFS が有効だとソケットの直近の `recv()` / `poll()` 実行 CPU を優先するため、CPU 4–5 への固定が効かずアプリ側の CPU 0–15 へ散っていました。
-2. **log2 の `hist()` が 2–4 倍の差を潰していた**
+2. **log2 の `hist()` が約 3 倍の差を潰していた**
    - 初期の `bpftrace` 計測では 2 冪刻みの `hist()` を使っていたため、99% 以上のサンプルが `<= 8 us` や `<= 16 us` のバケツに丸まり、`G1` と `G3` の差が見えませんでした。1 us 刻みの `lhist` へ変えて初めて差が切り分けられました。
 3. **プロセスコンテキストの `tcp_queue_rcv` による誤認**
    - `tcp_queue_rcv` は SoftIRQ 内だけでなく、アプリがソケットロックを解放する `release_sock()` 経由のプロセスコンテキストでも呼ばれます。SoftIRQ とプロセスコンテキストを分けずに CPU 別パケット数を数えると、RPS 無効の `G1`/`G2` でも全 CPU に処理が分散しているように見えました。
@@ -89,11 +99,11 @@ netif_receive_skb (post-GRO) ──▶ tcp_queue_rcv / udp_queue_rcv_one_skb  (�
 
 この結果を読むうえでの制約は次のとおりです。
 
-- **対向と無線区間の揺らぎ**: トラフィック生成は LAN 内の有線直結ではなく公開 `iperf3` サーバを相手にしており、Wi-Fi 区間と外部経路の変動を含みます。実際、バックログ掃引でも試行ごとに総受信パケット数は `213,990`〜`244,392` の幅で揺れています。
+- **対向と無線区間の揺らぎ**: トラフィック生成は LAN 内の有線直結ではなく公開 `iperf3` サーバを相手にしており、Wi-Fi 区間と外部経路の変動を含みます。`r1` / `r2` では順序反転で揃えていますが、バックログ掃引（4 ストリーム）では試行ごとに総受信パケット数が `213,990`〜`244,392` の範囲で揺れています。
 - **計測範囲**: 計測対象は post-GRO の `netif_receive_skb` から `sk_data_ready` までのカーネル内区間に限られます。NIC の物理受信から GRO 完了まで、およびアプリケーションの `recv()` 完了までの時間は含みません。
 - **ヒストグラム分解能**: 1 us 刻み・上限 64 us の `lhist` を使用しているため、1 us 未満のサブマイクロ秒差や 64 us 超の詳細分布は丸められます。
 
 ## 現時点の整理
 
-- RX スタックのテールレイテンシだけを下げる目的なら、`G3` 相当（IRQ `2-3`、`rps_cpus=0030`、**RFS 無効・Flow Limit 無効**、`netdev_max_backlog=1000` 程度）が最も素直でした。
+- RX スタックのテールレイテンシを優先するなら、Pure G3（IRQ `2-3`、`rps_cpus=0030`、**RFS 無効・Flow Limit 無効**、`netdev_max_backlog=1000`）が最も素直でした（公開リポジトリの `configs/` もこの構成へ整理しています）。
 - `ksoftirqd` のコンテキストスイッチ数を抑えたい場合は RPS も無効化し、IRQ 固定のみ（`G2` 相当）に戻す方がトレードオフとして整合します。
