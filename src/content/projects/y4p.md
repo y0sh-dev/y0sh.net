@@ -5,6 +5,7 @@ updated: 2026-12-13
 description: "Wayland 向けに単一常駐プロセスと有界リソースで組んだ Rust 製クリップボードマネージャ。"
 tags: ["rust", "wayland", "clipboard", "cli", "project"]
 lang: "ja"
+translationKey: "y4p"
 status: "paused"
 pinned: true
 featured: true
@@ -39,6 +40,17 @@ draft: false
 ### おまけ：`y4p-rofi`
 
 `y4p` 本体には GUI やランチャー連携を入れず、UNIX パイプライン向けの CLI 出力だけに絞りました。その代わり、Rofi の script mode から履歴を一覧・検索して貼り付けたい場面向けに、小さな補助バイナリとして [y4p-rofi](https://github.com/y0sh-dev/y4p-rofi) を別リポジトリで切り出しています。
+
+## インストール
+
+```bash
+git clone https://github.com/y0sh-dev/y4p.git
+cd y4p
+cargo build --release
+sudo cp target/release/y4p /usr/local/bin/
+```
+
+Arch Linux では同梱の `contrib/packaging/PKGBUILD` でも入ります。常駐は `mkdir -p ~/.config/systemd/user` して `contrib/systemd/y4p.service` を置き、`systemctl --user daemon-reload` のあと `systemctl --user enable --now y4p.service`。確認は `y4p status` と `y4p doctor`。
 
 ## 非目標
 
