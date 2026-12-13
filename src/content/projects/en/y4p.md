@@ -17,55 +17,86 @@ draft: false
 
 ## Overview
 
-I used to run two `wl-paste --watch` processes, one for text and one for images, feeding into `cliphist`. It worked, but the watcher processes kept multiplying, and bounding the history and image cache the way I wanted was awkward. So I built `y4p` to fold clipboard watching, IPC responses, and persistence into a single resident binary.
+`y4p` is a clipboard manager for Wayland compositors that implement `ext-data-control-v1`. A background daemon watches and stores what you copy, and a CLI lets you search, preview, pin, and restore entries.
+
+I used to run two `wl-paste --watch` processes (one for text, one for images) piped into `cliphist`. That meant separate watcher processes and no easy way to put explicit caps on history length or image cache size. `y4p` pulls watching, IPC, and persistence into a single binary so those resource limits stay under direct control.
+
+X11, GNOME, and KWin are out of scope; I run it on Hyprland.
+
+## Usage & Key Features
+
+There is no built-in GUI or launcher window. `y4p` focuses on pipeline-friendly CLI output so you can pair it with pickers like `fzf`, including the bundled `contrib/examples/y4p-fzf.sh` script. For Rofi's script mode, I broke out a small companion binary in [y4p-rofi](https://github.com/y0sh-dev/y4p-rofi).
+
+Every entry is addressed by an **immutable ID** rather than its display index. A typical picker flow runs `y4p list --raw --id`, previews with `y4p show --id`, and restores with `y4p copy-to --id`. Even if something new hits the clipboard while you are picking an old item, you will not accidentally restore a different entry.
+
+Retention rules stay simple. Entries you want to keep can be protected with `pin`; everything else rotates at 256 entries by default, while image and GIF payloads share a 512 MiB LRU cache quota. Copies carrying sensitive MIME hints (`password`, `secret`, `keepass`, etc.) are never recorded, and RTF is excluded by default.
+
+For day-to-day checks, `y4p stats` prints entry counts, disk usage, and overload shed counts, while `y4p doctor` verifies the compositor, database, socket, and quotas in one pass.
 
 ## Design
 
-It targets Wayland compositors that implement `ext-data-control-v1` (I run it on Hyprland). Dropping the X11 compatibility layer and generic support for GNOME (Mutter) and KWin lets the code deal with the Wayland protocol directly.
+The workspace is split into a root binary and six crates (`core`, `storage`, `image`, `wayland`, `cli`, `daemon`), with dependencies pointing strictly inward toward `core`. The `wayland` crate knows nothing about `storage` or `image`. Across the entire workspace, `unwrap`, `expect`, and `panic!` are denied by lint so unexpected input or load results in an error reply or load shedding rather than crashing the daemon.
 
-Metadata and text go to `$XDG_DATA_HOME/y4p/y4p.sqlite`; payloads such as images and GIFs are deduplicated by SHA3-256 and stored under `$XDG_CACHE_HOME/y4p/`. To keep the history from growing without bound, unpinned entries are capped at **256** by default, and the cache directory has an LRU quota of **512 MiB** total. Pinned records are exempt from both rotation and cache eviction.
+A single-thread `poll(2)` loop handles both Wayland events and the Unix socket IPC listener without blocking on payload reads. For large transfers, it expands pipe buffers with `F_SETPIPE_SZ` and uses `sendfile(2)` for file-backed pastes to avoid unnecessary copy overhead. Instead of tracking a self-copy counter, re-offers are matched by **SHA3-256** hash so restoring an entry just updates its timestamp.
 
-Images are stored as raw bytes by default; metadata is stripped with ImageMagick only when `[image] sanitize = true` is enabled. In the resident daemon layer, `unwrap`, `expect`, and `panic!` are banned by lint, so unexpected input or overload gets an error response or shed load instead of a dead process.
+Storage uses a hybrid split: metadata and text-based payloads live in `$XDG_DATA_HOME/y4p/y4p.sqlite`, while image and GIF payloads are deduplicated by SHA3-256 under `$XDG_CACHE_HOME/y4p/`. Because SQLite runs in **WAL mode**, read commands (`list`, `search`, `show`) query the database directly from the CLI without going through the daemon. Pinned entries are excluded from both rotation counts and LRU eviction so they do not disappear when limits fill up.
 
-## Structure and behavior
+There are also safeguards against overload and untrusted input. A single payload is capped at 32 MiB, and under burst load the newest copies are shed first to preserve the arrival order of older ones. Images are stored as raw bytes by default; only when `[image] sanitize = true` is set does `y4p` pass them through ImageMagick inside an isolated environment and scratch directory. Full internals for each layer are documented in [docs/](https://github.com/y0sh-dev/y4p/tree/main/docs) in the repository.
 
-The repository is a root binary plus six crates under `crates/` (`core` / `storage` / `image` / `wayland` / `cli` / `daemon`), with dependencies all pointing inward toward `core`.
+## Commands
 
-The daemon talks over a per-user Unix domain socket, but SQLite is opened in **WAL mode**, so read commands like `list`, `search`, and `show` can read the database directly from the CLI without going through the daemon. Only updates — registering, deleting, changing pins — go through IPC to the daemon.
+| Command | Role |
+| --- | --- |
+| `daemon` | Start Wayland clipboard watching and the Unix socket IPC listener |
+| `list` / `search` | List or search history (reads SQLite directly) |
+| `show` | Print the contents of an entry by ID |
+| `copy-to` | Restore an entry by ID to the current clipboard |
+| `store` | Ingest an entry manually from standard input |
+| `paste-from` | Read the current OS clipboard (`-l` lists offered MIME types) |
+| `pin` / `unpin` | Protect or unprotect an entry from rotation and cache eviction |
+| `delete` / `wipe` | Remove a single entry or clear all history |
+| `status` / `pause` / `resume` | Check daemon status or pause and resume watching |
+| `stats` / `doctor` | Show counts, disk usage, and shed stats, or diagnose the environment |
 
-Commands: `daemon`, `list`, `search`, `copy-to`, `show`, `store`, `paste-from`, `pin` / `unpin`, `delete` / `wipe`, `status` / `pause` / `resume`, `stats`, `doctor`. Records are addressed by immutable ID, not by display position. Settings live in `$XDG_CONFIG_HOME/y4p/y4p.toml` (and `Y4P_MAX_HISTORY`).
+## Specs
 
-MIME types are taken in priority order: images (PNG / WebP / JPEG / GIF / SVG / AVIF / BMP) and `uri-list`, then plain text, then HTML / JSON / XML. RTF is excluded by default (`[mime] drop_rtf = true`, switchable in config). When a sensitive MIME hint from a password manager (`password` / `secret` / `keepass`, etc.) is detected, the entry is not saved to history at all.
+| Item | Default / Behavior |
+| --- | --- |
+| Limits | 256 unpinned entries / 512 MiB image cache (LRU) / 32 MiB per payload |
+| Storage paths | DB: `$XDG_DATA_HOME/y4p/y4p.sqlite`; image & GIF cache: `$XDG_CACHE_HOME/y4p/` |
+| Configuration | `$XDG_CONFIG_HOME/y4p/y4p.toml` and `Y4P_MAX_HISTORY` |
+| MIME priority | Images (PNG / WebP / JPEG / GIF / SVG / AVIF / BMP) → `uri-list` → plain text → HTML / Markdown / JSON / XML |
+| MIME filtering | `[mime] drop_rtf = true` by default; skips sensitive hints (`password`, `secret`, `keepass`, etc.) |
 
-### Extra: `y4p-rofi`
+## Measurement Notes (Relative Comparison)
 
-`y4p` itself has no GUI or launcher integration — just CLI output meant for Unix pipelines. For browsing and searching history from Rofi's script mode, there is a small companion binary, [y4p-rofi](https://github.com/y0sh-dev/y4p-rofi), in a separate repository.
+On 2026-12-13, a relative comparison was run under identical conditions on headless sway 1.11 (wlroots 0.19.3, Ubuntu 24.04 VM / `nproc 4`, 1 thread/core). The test covered `y4p` (`v1.0.0`), `cliphist` (`v0.7.0-16-g9dc71f4`), `clipman` (`v1.7.1-4-g729ca01`), and `wl-clip-persist` (`v0.5.0`). Both `cliphist` and `clipman` used their recommended `wl-paste --watch` setup (RSS values converted from `/proc/<pid>/status` KiB to MiB).
 
-## Install
+| Tool | Idle RSS | 16 MiB Image Ingest | Peak RSS | Post-Ingest RSS | Disk Growth |
+| --- | --- | --- | --- | --- | --- |
+| `y4p` (`v1.0.0`) | 4.15 MiB | Stored (0.42 s) | 22.5 MiB | 4.49 MiB | 16.1 MiB (16.0 MiB payload + DB/WAL) |
+| `cliphist` (default 5 MB cap) | 1.88 MiB (watcher only) | Rejected by cap | 52.5 MiB | 1.93 MiB | 32 KiB |
+| `cliphist` (`-max-store-size 32MiB`) | 1.88 MiB (watcher only) | Stored (0.32 s) | 76.4 MiB | 1.93 MiB | 32.0 MiB (~2x payload) |
+| `clipman` (`-t text`) | 1.69 MiB (watcher only) | Skipped (text only) | 1.91 MiB | 1.91 MiB | 0 |
+| `wl-clip-persist` | 4.42 MiB | Held in RAM only | 20.4 MiB | 20.4 MiB | 0 |
 
-```bash
-git clone https://github.com/y0sh-dev/y4p.git
-cd y4p
-cargo build --release
-sudo cp target/release/y4p /usr/local/bin/
-```
+Normal copy-to-history latency (~30 ms, floored by spawning `wl-copy` and the query CLI; `cliphist` showed a 622 ms first-run outlier likely from DB init) and a 100-copy burst at 50 ms intervals (across the three history-bearing tools, with `clipman` raised to `--max-items=300`) showed no difference. Behavior diverged on the 16 MiB `image/gif` payload. Even when rejecting at its default cap, `cliphist` reads the full payload before checking the limit, peaking at 52.5 MiB.
 
-On Arch Linux, the bundled `contrib/packaging/PKGBUILD` also works. To run it resident, `mkdir -p ~/.config/systemd/user`, drop in `contrib/systemd/y4p.service`, then `systemctl --user daemon-reload` and `systemctl --user enable --now y4p.service`. Check with `y4p status` and `y4p doctor`.
+Measured by RSS, `y4p` also rises temporarily by about +18.3 MiB during ingestion. Once done, it settles back to 4.49 MiB, and the cache file stays at the exact 16.0 MiB payload size (under continuous bursts, uncheckpointed WAL data can temporarily add a few MiB to the DB). These figures are relative measurements on a headless VM rather than bare-metal Hyprland runs.
 
-## Non-goals
+## Non-Goals
 
-To avoid loading it up with features until it breaks easily, these are out of scope:
+- Image editing or an unbounded archive of every copy ever made
+- Cross-device clipboard sync
+- Encrypted secret vaulting (sensitive MIME filtering only keeps accidental copies out of history)
 
-- Image editing, or archiving the full history without limits
-- Syncing history between machines
-- Secret management as an encrypted vault (excluding sensitive MIME hints is only a filter to keep them out of history by accident)
+## Status & History
 
-## Status and history
-
-- Status: paused (feature-complete at `v1.0.0`, in maintenance)
-- The features I originally wanted are all in as of `v1.0.0`, so development has stopped. I only touch it when a breaking change in the Wayland protocol or a dependency forces a follow-up.
+- Status: Paused (feature-complete at `v1.0.0`, maintenance mode; tagged 2026-11-22)
+- Everything I originally wanted is in `v1.0.0`, so active development is paused. I only plan to touch it if Wayland protocol changes or dependency updates require it.
 
 ## Links
 
 - Repository: [github.com/y0sh-dev/y4p](https://github.com/y0sh-dev/y4p)
+- Internal architecture docs: [github.com/y0sh-dev/y4p/tree/main/docs](https://github.com/y0sh-dev/y4p/tree/main/docs)
 - Companion (Rofi integration): [github.com/y0sh-dev/y4p-rofi](https://github.com/y0sh-dev/y4p-rofi)
