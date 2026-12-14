@@ -58,7 +58,15 @@ LargeReceiveOffload=no
 
 `ethtool -k wlan0` では `generic-receive-offload: off` になっています。`ethtool -c wlan0` は `Operation not supported` となり、ethtool 経由での割り込みコアレッシング設定には対応していません。`LargeReceiveOffload=no` は `[fixed]` で元から `off` でした。また、`RxBufferSize=max` と `TxBufferSize=max` も書いてありますが、`ethtool -g wlan0` は `n/a` のため効果は未確認です。
 
-興味深い点として、`/etc/iwd/main.conf` に `PowerSave=off` を書いているにもかかわらず、現在の実機で `iw dev wlan0 get power_save` を叩くと `on` になっていました。つまり、802.11 側の Power Save 自体は有効なまま今の環境では安定しています。旧 NetworkManager の `wifi.powersave = 2` や `sysctl` による `net.*` 調整も入っていますが、どれが主因かは切り分けきれていません。
+興味深い点として、`/etc/iwd/main.conf` の `[General]` に `PowerSave=off` と書いていたにもかかわらず、実機で `iw dev wlan0 get power_save` を叩くと `on` のままでした。`man 5 iwd.config` を確認したところ、そもそも `[General]` に `PowerSave` というキー自体が存在せず、設定が無視されていたのが原因です。`iwd` で省電力を切るには、`[DriverQuirks]` に `PowerSaveDisable=mt7921e`（ドライバ名のカンマ区切りまたは glob）と書く必要があります。
+
+```ini
+# /etc/iwd/main.conf（iwd で省電力を切る場合の正しい書式）
+[DriverQuirks]
+PowerSaveDisable=mt7921e
+```
+
+結果として、802.11 側の Power Save は実は `on` のまま今の環境が安定していたことになります。旧 NetworkManager の `wifi.powersave = 2` や `sysctl` による `net.*` 調整も入っていますが、どれが主因かは切り分けきれていません。
 
 ## 仮説：なぜこの組み合わせで安定したのか
 
@@ -74,7 +82,7 @@ LargeReceiveOffload=no
 
 - 2026 年 3 月にこの組み合わせへ揃えて以降、12 月現在まで同じ症状は再発していません。
 - PCIe 側は `D0` / `active`（`disabling ASPM L1`）で固定され、受信側は `generic-receive-offload: off` が適用されています。
-- 802.11 側の `power_save` が `on` の状態でも安定しているため、`PowerSave=off` 単独で直った可能性は低そうです。
+- 802.11 側の `power_save` が `on` の状態（`PowerSave=off` が無効キーで未適用）でも安定していたため、`iwd` 側で省電力を切ったことが決め手になった可能性は低そうです。
 
 ### 切り分けきれていないこと
 
