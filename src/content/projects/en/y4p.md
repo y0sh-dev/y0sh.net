@@ -84,7 +84,7 @@ Normal copy-to-history latency (~30 ms, floored by spawning `wl-copy` and the qu
 
 Measured by RSS, `y4p` also rises temporarily by about +18.3 MiB during ingestion. Once done, it settles back to 4.49 MiB, and the cache file stays at the exact 16.0 MiB payload size (under continuous bursts, uncheckpointed WAL data can temporarily add a few MiB to the DB). These figures are relative measurements on a headless VM rather than bare-metal Hyprland runs.
 
-Sensitive MIME filtering was checked in the same environment (2026-12-14). Offers mixing `text/plain` with `x-kde-passwordManagerHint` (including the uppercase variant) or `application/x-keepassxc-selection` never entered history, and normal copies afterward were stored as usual. Under the same launch shape, `cliphist` and `clipman` stored the text side even with a hint present (behavior with extra configuration or wrappers was not measured).
+Sensitive MIME filtering was checked in the same environment (2026-12-14). Offers mixing `text/plain` with `x-kde-passwordManagerHint` (including the uppercase variant) or `application/x-keepassxc-selection` did not enter history, and subsequent copies were stored as usual. Under the same setup, `cliphist` and `clipman` stored the text side even with a hint present (behavior with extra configuration or wrappers was not measured).
 
 ## Non-Goals
 
