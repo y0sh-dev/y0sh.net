@@ -58,7 +58,15 @@ LargeReceiveOffload=no
 
 `ethtool -k wlan0` shows `generic-receive-offload: off`. `ethtool -c wlan0` returns `Operation not supported`, so interrupt coalescing cannot be set through ethtool. `LargeReceiveOffload=no` was `[fixed]` and already `off`. `RxBufferSize=max` and `TxBufferSize=max` are also written, but `ethtool -g wlan0` reports `n/a`, so their effect is unverified.
 
-An interesting point: even though `/etc/iwd/main.conf` says `PowerSave=off`, running `iw dev wlan0 get power_save` on the current machine returns `on`. In other words, 802.11-side Power Save itself is still enabled, and the environment is stable anyway. The old NetworkManager `wifi.powersave = 2` and `sysctl` `net.*` tweaks are also in place, but which of these is the main factor has not been isolated.
+An interesting point: even though `/etc/iwd/main.conf` had `PowerSave=off` under `[General]`, running `iw dev wlan0 get power_save` on the machine returned `on`. Checking `man 5 iwd.config` showed why: `[General]` has no `PowerSave` key at all, so the line was silently ignored. To disable power save in `iwd`, the key is `PowerSaveDisable` under `[DriverQuirks]` (a comma-separated list of drivers or globs):
+
+```ini
+# /etc/iwd/main.conf (valid syntax for disabling power save in iwd)
+[DriverQuirks]
+PowerSaveDisable=mt7921e
+```
+
+As a result, the setup was actually stable with 802.11-side Power Save left `on`. The old NetworkManager `wifi.powersave = 2` and `sysctl` `net.*` tweaks are also in place, so which of these is the main factor has still not been isolated.
 
 ## Hypothesis: why this combination stabilized it
 
@@ -74,7 +82,7 @@ It is not a setting that directly changes the chip's interrupt interval. Even so
 
 - Since settling on this combination in March 2026, the same symptoms have not recurred through December.
 - The PCIe side is fixed at `D0` / `active` (`disabling ASPM L1`), and the receive side has `generic-receive-offload: off` applied.
-- It is stable even with 802.11-side `power_save` at `on`, so `PowerSave=off` alone is unlikely to be what fixed it.
+- It stayed stable even with 802.11-side `power_save` still `on` (because the invalid `PowerSave=off` key was ignored), so disabling power save on the `iwd` side is unlikely to have been the decisive factor.
 
 ### Not isolated
 
