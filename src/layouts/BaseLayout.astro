@@ -1051,9 +1051,18 @@ const ogImageUrl = new URL('/og.png', siteOrigin).toString();
       -webkit-overflow-scrolling: touch;
     }
 
-    .prose th,
-    .prose td {
+    .prose th {
       white-space: nowrap;
+    }
+
+    .prose td {
+      min-width: 7.5rem;
+      max-width: 18rem;
+      white-space: normal;
+    }
+
+    .prose td:first-child {
+      min-width: 5.5rem;
     }
   }
 
