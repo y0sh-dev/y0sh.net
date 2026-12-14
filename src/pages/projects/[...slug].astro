@@ -29,6 +29,7 @@ const enRendered = en ? await render(en) : undefined;
   hasEn={Boolean(en)}
   backHref="/projects/"
   backLabel="Projects"
+  repo={primary.data.repo}
 >
   <Fragment slot="meta">
     <span class:list={['status-dot', `status-${primary.data.status}`]}>{primary.data.status}</span>
@@ -39,14 +40,6 @@ const enRendered = en ? await render(en) : undefined;
     {primary.data.license && <span>{primary.data.license}</span>}
     <time>{formatDate(primary.data.date)}</time>
     {primary.data.updated && <span>updated {formatDate(primary.data.updated)}</span>}
-  </Fragment>
-
-  <Fragment slot="submeta">
-    {primary.data.repo && (
-      <p class="mono" style="font-size: 0.85rem; margin-top: 0.75rem; color: var(--muted);">
-        Repository: {primary.data.repo}
-      </p>
-    )}
   </Fragment>
 
   <Content />
