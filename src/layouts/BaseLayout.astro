@@ -1045,7 +1045,24 @@ const ogImageUrl = new URL('/og.png', siteOrigin).toString();
   @media (max-width: 680px) {
     .prose table {
       display: block;
+      width: max-content;
+      max-width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .prose th {
+      white-space: nowrap;
+    }
+
+    .prose td {
+      min-width: 7.5rem;
+      max-width: 18rem;
+      white-space: normal;
+    }
+
+    .prose td:first-child {
+      min-width: 5.5rem;
     }
   }
 

@@ -13,6 +13,7 @@ interface Props {
   hasEn?: boolean;
   backHref: string;
   backLabel: string;
+  repo?: string;
 }
 
 const {
@@ -26,6 +27,7 @@ const {
   hasEn = false,
   backHref,
   backLabel,
+  repo,
 } = Astro.props;
 
 const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
@@ -58,6 +60,14 @@ const enToc = enHeadings.filter((h) => h.depth >= 2 && h.depth <= 3);
           ) : (
             description
           )}
+        </p>
+      )}
+      {repo && (
+        <p class="article-repo mono">
+          Repository:{' '}
+          <a href={repo} target="_blank" rel="noopener noreferrer">
+            {repo.replace(/^https?:\/\//, '')}
+          </a>
         </p>
       )}
       <slot name="submeta" />
@@ -150,6 +160,24 @@ const enToc = enHeadings.filter((h) => h.depth >= 2 && h.depth <= 3);
     font-size: 1.02rem;
     color: var(--muted);
     margin: 0;
+  }
+
+  .article-repo {
+    font-size: 0.85rem;
+    margin: 0.75rem 0 0;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .article-repo a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--muted);
+  }
+
+  .article-repo a:hover {
+    opacity: 0.8;
   }
 
   .lang-fallback-note {
